@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import type { Vehicle } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
 import { joinParts } from '@/shared/lib/joinParts';
@@ -8,7 +9,7 @@ import { groupByLine } from '../lib/groupByLine';
 import { useVehicleSelection } from '../store/vehicleSelectionStore';
 import { VehicleTitle } from './VehicleTitle';
 
-const MAX_VISIBLE_LINES = 40;
+const LINES_PER_STEP = 40;
 
 interface VehicleListProps {
   vehicles: readonly Vehicle[];
@@ -19,12 +20,13 @@ export function VehicleList({ vehicles, onSelect }: VehicleListProps) {
   const t = useTranslations('vehicles');
   const getNames = useVehicleNames();
   const selectedVehicleId = useVehicleSelection((state) => state.selectedVehicleId);
+  const [visibleLines, setVisibleLines] = useState(LINES_PER_STEP);
   const groups = groupByLine(vehicles, getNames);
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <ul className="divide-y divide-border">
-        {groups.slice(0, MAX_VISIBLE_LINES).map((group) => (
+        {groups.slice(0, visibleLines).map((group) => (
           <li key={group.key} className="space-y-2 p-3">
             <VehicleTitle
               names={group.names}
@@ -45,10 +47,13 @@ export function VehicleList({ vehicles, onSelect }: VehicleListProps) {
           </li>
         ))}
       </ul>
-      {groups.length > MAX_VISIBLE_LINES && (
-        <p className="border-t border-border px-3 py-2 text-xs text-muted">
-          {t('listLimit', { limit: MAX_VISIBLE_LINES, total: groups.length })}
-        </p>
+      {groups.length > visibleLines && (
+        <div className="space-y-2 border-t border-border p-3 text-xs text-muted">
+          <p>{t('listLimit', { limit: visibleLines, total: groups.length })}</p>
+          <Button className="w-full" onClick={() => setVisibleLines(visibleLines + LINES_PER_STEP)}>
+            {t('showMore')}
+          </Button>
+        </div>
       )}
     </div>
   );

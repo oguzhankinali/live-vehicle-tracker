@@ -23,6 +23,7 @@
     "error": "Vehicle positions could not be loaded. Trying again.",
     "empty": "No vehicle is reporting its position right now.",
     "noMatch": "No vehicle matches the filter.",
+    "filtered": "Filter is on: {matches, number} of {total, number} vehicles",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "attribution": "Show or hide the map source"
@@ -50,7 +51,8 @@
     "clear": "Clear filter",
     "count": "{total, plural, one {# vehicle} other {# vehicles}}",
     "filteredCount": "{matches, number} of {total, number} vehicles",
-    "listLimit": "Showing the first {limit, number} of {total, number} lines. Search to narrow the list.",
+    "listLimit": "Showing the first {limit, number} of {total, number} lines.",
+    "showMore": "Show more lines",
     "noMatch": "No vehicle matches the filter.",
     "noLine": "No line information",
     "lineNumber": "Line {code}",

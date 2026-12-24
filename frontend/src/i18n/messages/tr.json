@@ -23,6 +23,7 @@
     "error": "Araç konumları alınamadı. Yeniden deneniyor.",
     "empty": "Şu anda konum bildiren araç yok.",
     "noMatch": "Filtreye uyan araç yok.",
+    "filtered": "Filtre açık: {total, number} araçtan {matches, number} tanesi",
     "zoomIn": "Yakınlaştır",
     "zoomOut": "Uzaklaştır",
     "attribution": "Harita kaynağını göster veya gizle"
@@ -50,7 +51,8 @@
     "clear": "Filtreyi temizle",
     "count": "{total, number} araç",
     "filteredCount": "{total, number} araçtan {matches, number} tanesi",
-    "listLimit": "{total, number} hattın ilk {limit, number} tanesi listeleniyor. Daraltmak için arama yapın.",
+    "listLimit": "{total, number} hattın ilk {limit, number} tanesi listeleniyor.",
+    "showMore": "Daha fazla hat göster",
     "noMatch": "Filtreye uyan araç yok.",
     "noLine": "Hat bilgisi yok",
     "lineNumber": "Hat {code}",

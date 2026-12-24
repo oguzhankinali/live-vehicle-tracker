@@ -12,7 +12,7 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-9 px-3',
-        icon: 'size-9',
+        icon: 'size-9 shrink-0',
       },
     },
     defaultVariants: { variant: 'outline', size: 'default' },

@@ -20,7 +20,8 @@ const DEFAULT_RANGE: HistoryRange = '1h';
 
 interface VehiclePanelProps {
   vehicle: Vehicle;
-  onShowLine: (routeId: string) => void;
+  /** Left out while the map already shows only this line. */
+  onShowLine?: (routeId: string) => void;
   /** Slot for content of other features, such as the alerts that affect this vehicle. */
   children?: ReactNode;
 }
@@ -69,7 +70,7 @@ export function VehiclePanel({ vehicle, onShowLine, children }: VehiclePanelProp
             {tripId && !isOutOfService(vehicle) && <TripProgressSection tripId={tripId} serviceDate={serviceDate} />}
             {children}
             <VehicleDetails vehicle={vehicle} line={names.line} />
-            {routeId && (
+            {routeId && onShowLine && (
               <Button className="w-full" onClick={() => onShowLine(routeId)}>
                 {t('showLine')}
               </Button>

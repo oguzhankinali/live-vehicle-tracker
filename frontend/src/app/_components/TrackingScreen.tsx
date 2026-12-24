@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { AlertsPanel, RelatedAlerts } from '@/features/alerts';
 import { LiveMap } from '@/features/live-map';
 import {
+  hasActiveFilter,
   matchesFilter,
   useSelectedTrail,
   useVehicleFeed,
@@ -95,11 +96,16 @@ export function TrackingScreen() {
             isError={feed.isError}
             vehicleCount={vehicles.length}
             matchCount={matches.length}
+            isFiltered={hasActiveFilter(filter)}
           />
           {selectedVehicle && (
             // The map keeps this area free when it moves the camera, see visibleArea.ts.
             <aside className="absolute inset-x-0 bottom-0 z-10 h-[55%] border-t border-border bg-surface sm:inset-y-0 sm:left-auto sm:h-auto sm:w-96 sm:border-t-0 sm:border-l">
-              <VehiclePanel key={selectedVehicle.vehicleId} vehicle={selectedVehicle} onShowLine={showLine}>
+              <VehiclePanel
+                key={selectedVehicle.vehicleId}
+                vehicle={selectedVehicle}
+                onShowLine={filter.route === selectedVehicle.routeId ? undefined : showLine}
+              >
                 <RelatedAlerts
                   routeId={selectedVehicle.routeId}
                   stopId={selectedVehicle.stopId}

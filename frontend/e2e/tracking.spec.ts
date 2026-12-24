@@ -18,7 +18,7 @@ test('finds a vehicle and follows its delay, history and live position', async (
   await expect(page.getByText('2 vehicles')).toBeVisible();
   await page.getByLabel('Search').fill('grorud');
   await expect(page).toHaveURL(/search=grorud/);
-  await expect(page.getByText('1 of 2 vehicles')).toBeVisible();
+  await expect(page.getByText('1 of 2 vehicles', { exact: true })).toBeVisible();
   await expect(page.getByText('Line 31 · Ruter · 1 vehicle')).toBeVisible();
   await page.getByRole('button', { name: 'Vehicle 1001' }).click();
 
@@ -47,8 +47,11 @@ test('shows every vehicle of a line', async ({ page }) => {
   await page.getByRole('button', { name: 'Show all vehicles on this line' }).click();
 
   await expect(page).toHaveURL(/\?route=RUT%3ALine%3A54$/);
+  await expect(page.getByRole('button', { name: 'Show all vehicles on this line' })).toBeHidden();
+  // Where the sidebar is closed, the map itself says that vehicles are hidden.
+  await expect(page.getByText('Filter is on: 1 of 2 vehicles')).toBeVisible({ visible: isMobile(page) });
   await openSidebar(page);
-  await expect(page.getByText('1 of 2 vehicles')).toBeVisible();
+  await expect(page.getByText('1 of 2 vehicles', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Remove line filter' }).click();
   await expect(page.getByText('2 vehicles', { exact: true })).toBeVisible();
 });
@@ -62,7 +65,7 @@ test('keeps the filter when the language changes', async ({ page }) => {
   await expect(page).toHaveURL(/\/en\?search=2002$/);
   await openSidebar(page);
   await expect(page.getByLabel('Search')).toHaveValue('2002');
-  await expect(page.getByText('1 of 2 vehicles')).toBeVisible();
+  await expect(page.getByText('1 of 2 vehicles', { exact: true })).toBeVisible();
 });
 
 test('clearing the filter empties the fields and shows every vehicle', async ({ page }) => {
