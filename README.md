@@ -4,9 +4,9 @@ Norveç'teki toplu taşıma araçlarını gerçek zamanlı haritada gösteren, s
 
 Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.no/open-data/realtime): araç konumları, sefer güncellemeleri ve hizmet uyarıları. Haritadaki araçlar Norveç'teki bütün araçlar değil, kaynağın o anda yayınladıklarıdır.
 
-**Backend:** ASP.NET Core 10, SignalR, EF Core, PostgreSQL / TimescaleDB, FluentValidation
-**Frontend:** Next.js 16, React 19, TypeScript, TanStack Query, Zustand, MapLibre, Tailwind CSS 4
-**Test:** xUnit, NSubstitute, Testcontainers, Vitest, React Testing Library, MSW, Playwright
+- **Backend:** ASP.NET Core 10, SignalR, EF Core, PostgreSQL / TimescaleDB, FluentValidation
+- **Frontend:** Next.js 16, React 19, TypeScript, TanStack Query, Zustand, MapLibre, Tailwind CSS 4
+- **Test:** xUnit, NSubstitute, Testcontainers, Vitest, React Testing Library, MSW, Playwright
 
 ![Uyarılar, seçili aracın haritadaki izi ve konum geçmişi](docs/screenshots/history-and-alerts.png)
 
