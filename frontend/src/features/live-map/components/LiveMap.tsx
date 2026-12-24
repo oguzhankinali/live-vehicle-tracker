@@ -5,11 +5,13 @@ import * as maplibregl from 'maplibre-gl';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Map, { AttributionControl, NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
+import { useTheme } from '@/shared/theme/useTheme';
 import { INITIAL_VIEW, MAP_STYLE } from '../config/mapStyle';
 import type { MapPosition, MapVehicle, VehicleProperties } from '../lib/geoJson';
 import { revealPoint } from '../lib/revealPoint';
 import { MapFocus } from './MapFocus';
 import { SelectedVehicleLayer } from './SelectedVehicleLayer';
+import { TileLayer } from './TileLayer';
 import { TrailLayer, type MapTrail } from './TrailLayer';
 import { VEHICLE_HIT_LAYER_ID, VehicleLayer } from './VehicleLayer';
 import { VehicleTooltip } from './VehicleTooltip';
@@ -33,6 +35,7 @@ const findVehicle = (event: MapLayerMouseEvent) =>
 
 export function LiveMap({ vehicles, selectedPosition, trail, focus, onSelect }: LiveMapProps) {
   const t = useTranslations('map');
+  const theme = useTheme();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const hovered = vehicles.find(({ vehicleId }) => vehicleId === hoveredId);
 
@@ -67,6 +70,8 @@ export function LiveMap({ vehicles, selectedPosition, trail, focus, onSelect }: 
       <NavigationControl position="top-left" showCompass={false} />
       {/* The vehicle panel covers the default corner, and the attribution always has to be visible. */}
       <AttributionControl position="top-left" />
+      {/* A new theme renders every layer again, which then reads the new colors. */}
+      <TileLayer theme={theme} />
       <VehicleLayer vehicles={vehicles} />
       {trail && <TrailLayer trail={trail} />}
       {selectedPosition && <SelectedVehicleLayer position={selectedPosition} />}

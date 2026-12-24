@@ -99,3 +99,21 @@ test('nothing is wider than the screen', async ({ page }) => {
 
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('remembers the dark mode after a reload and in the other language', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/en');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('link', { name: 'Türkçe' }).click();
+  await expect(page).toHaveURL(/\/tr$/);
+  await expect(page.getByRole('button', { name: 'Aydınlık moda geç' })).toBeVisible();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+});

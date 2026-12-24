@@ -11,6 +11,10 @@
     "title": "Aradığınız sayfa bulunamadı.",
     "back": "Haritaya dön"
   },
+  "theme": {
+    "dark": "Koyu moda geç",
+    "light": "Aydınlık moda geç"
+  },
   "connection": {
     "connected": "Canlı",
     "connecting": "Bağlanıyor",
