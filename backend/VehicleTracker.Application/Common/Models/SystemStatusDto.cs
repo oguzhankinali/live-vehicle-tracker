@@ -6,4 +6,4 @@ public sealed record SystemStatusDto(
     long TotalRecordsWritten,
     int FailedPollAttempts,
     int ConnectedClientCount,
-    double UptimeSeconds); 
+    double UptimeSeconds);
