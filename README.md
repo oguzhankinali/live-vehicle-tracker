@@ -1,189 +1,189 @@
 # Canlı Araç Takip Platformu
 
-Norveç'teki toplu taşıma araçlarının konumlarını gerçek zamanlı haritada gösteren, geçmiş hareketlerini sorgulayan ve veri akışının durumunu izlemeye olanak sağlayan full-stack uygulama.
+Norveç'teki toplu taşıma araçlarını gerçek zamanlı haritada gösteren, son üç saatlik hareketlerini saklayan, gecikmeleri ve hizmet uyarılarını sunan full-stack uygulama.
 
-**Teknolojiler:** ASP.NET Core 10 · SignalR · PostgreSQL / TimescaleDB · Next.js 15 · React / TypeScript · MapLibre · Zustand · TanStack Query
+Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.no/open-data/realtime): araç konumları, sefer güncellemeleri ve hizmet uyarıları. Haritadaki araçlar Norveç'teki bütün araçlar değil, kaynağın o anda yayınladıklarıdır.
 
-Veri kaynağı, [Entur GTFS-Realtime Vehicle Positions](https://api.entur.io/realtime/v1/gtfs-rt/vehicle-positions) akışıdır. Uygulama bu kaynağı yaklaşık üç saniyelik aralıklarla sorgular; ekrandaki araçlar Norveç'teki tüm araçları değil, kaynağın o anda sağladığı konum kayıtlarını temsil eder.
+**Backend:** ASP.NET Core 10, SignalR, EF Core, PostgreSQL / TimescaleDB, FluentValidation
+**Frontend:** Next.js 16, React 19, TypeScript, TanStack Query, Zustand, MapLibre, Tailwind CSS 4
+**Test:** xUnit, NSubstitute, Testcontainers, Vitest, React Testing Library, MSW, Playwright
 
-![Norveç genelindeki canlı araç konumları](docs/screenshots/canli-harita.png)
+![Uyarılar, seçili aracın haritadaki izi ve konum geçmişi](docs/screenshots/history-and-alerts.png)
 
-## Neler yapıyor?
+## Özellikler
 
-- **Canlı takip:** SignalR ile güncellenen MapLibre haritası, bağlantı durumu ve kopma sonrasında güncel durumla yeniden senkronizasyon.
-- **Arama ve araç detayı:** Araç numarası veya hatla filtreleme; URL'de korunan aramalar; Entur Journey Planner verisi bulunabildiğinde okunabilir hat, durak ve sefer bilgileri.
-- **Konum geçmişi:** 30 dakika, bir saat veya üç saat aralığında sunucu tarafında sayfalanmış kayıtlar ve harita üzerinde rota izi.
-- **Operasyon görünürlüğü:** Son başarılı veri okuma, yazılan kayıtlar, başarısız denemeler, bağlı istemciler ve çalışma süresi.
-- **Çift dil ve mobil arayüz:** Türkçe/İngilizce arayüz; 375 px genişlikte kontrol edilmiş mobil panel düzeni.
+- **Canlı harita:** Konumlar SignalR ile gelir. Bağlantı durumu üst çubukta görünür, kopan bağlantı kendiliğinden yeniden kurulur ve tam listeyle eşitlenir.
+- **Arama ve filtre:** Araç numarası, etiket veya hatla arama. Filtre URL'de tutulur, bağlantı paylaşıldığında korunur.
+- **Araç ayrıntıları:** Hat, operatör, sefer, durak, doluluk, gecikme ve sıradaki en fazla beş durağın tahmini varış saati.
+- **Konum geçmişi:** 30 dakika, 1 saat veya 3 saat. Tablo sunucuda sayfalanır, iz haritada çizilir ve canlı konumlarla uzar.
+- **Hizmet uyarıları:** O an geçerli uyarılar listelenir ve aranır; seçili aracı ilgilendirenler araç panelinde de görünür.
+- **Sistem durumu:** Son başarılı okuma, yazılan kayıt, başarısız okuma, bağlı istemci ve çalışma süresi.
+- **Türkçe / İngilizce** arayüz ve 375 px genişliğe kadar mobil düzen.
 
-| Araç detayı | Geçmiş konumlar ve rota |
+| Gecikme ve sıradaki duraklar | Mobil (375 px) |
 |---|---|
-| ![Araç detay paneli](docs/screenshots/arac-detayi.png) | ![Geçmiş paneli ve harita üzerindeki rota](docs/screenshots/arac-gecmisi.png) |
+| ![Araç ayrıntıları ve gecikme](docs/screenshots/vehicle-details.png) | <img src="docs/screenshots/mobile.png" alt="Mobil görünümde konum geçmişi" width="260" /> |
 
 <details>
-<summary>Mobil görünüm ve sistem metrikleri</summary>
+<summary>Diğer ekranlar</summary>
 
-**Mobil görünüm — Chrome DevTools, 375 px**
+![Canlı harita](docs/screenshots/live-map.png)
+![Sistem durumu](docs/screenshots/system-status.png)
 
-<img src="docs/screenshots/mobil-gorunum.png" alt="375 piksel genişlikte mobil konum geçmişi ve rota" width="340" />
-
-*Bu görüntü tarayıcı emülasyonunda alınmıştır; fiziksel telefon testi değildir.*
-
-**Sistem durumu**
-
-![Sistem durumu ve operasyon metrikleri](docs/screenshots/sistem-durumu.png)
+Ekran görüntüleri 24 Aralık 2026'da Norveç saatiyle 03.00 civarında alındı; bu yüzden az araç görünüyor.
 
 </details>
 
 ## Çalıştırma
 
-Docker Engine / Docker Desktop ve Docker Compose gerekir. Proje kökünde `.env.example` dosyasını `.env` olarak kopyalayın ve **`POSTGRES_PASSWORD` için kendi parolanızı belirleyin**.
-
-**Windows CMD**
-
-```cmd
-copy .env.example .env
-notepad .env
-docker compose up --build
-```
-
-**macOS / Linux**
+Docker ve Docker Compose gerekir. `.env.example` dosyasını `.env` olarak kopyalayıp `POSTGRES_PASSWORD` değerini belirleyin:
 
 ```bash
 cp .env.example .env
-# .env dosyasında POSTGRES_PASSWORD değerini düzenleyin.
 docker compose up --build
 ```
 
 | Adres | İçerik |
 |---|---|
-| http://localhost:3000/tr | Türkçe arayüz |
-| http://localhost:3000/en | İngilizce arayüz |
-| http://localhost:5086/api/system/status | Sistem metrikleri |
-| `/swagger` | Swagger UI (etkinleştirildiğinde; varsayılan Production kurulumunda kapalı) |
+| http://localhost:3000 | Arayüz |
+| http://localhost:5086/health/ready | Sağlık kontrolü |
+| http://localhost:5086/swagger | API belgesi (`.env` içinde `SWAGGER_ENABLED=true` ise) |
 
-```bash
-docker compose ps
-docker compose logs --tail 50 backend
-# Veritabanı volume'unu koruyarak kapatma
-docker compose down
-```
-
-> `docker compose down -v` kullanmayın: veritabanı volume'unu silebilir. `.env` parolasını mevcut PostgreSQL volume'u oluşturulduktan sonra değiştirmek de veritabanı kullanıcısının parolasını otomatik olarak değiştirmez. Bu kurulum yerel geliştirme ve demo içindir; internete açık üretim dağıtımı olarak yapılandırılmamıştır.
+Portlar doluysa `.env` içindeki `POSTGRES_PORT`, `BACKEND_PORT` ve `FRONTEND_PORT` değiştirilebilir. `docker compose down` veriyi korur, `docker compose down -v` siler. Parola, veritabanı ilk oluşturulurken kaydedilir; sonradan `.env` içinde değiştirmek yetmez.
 
 ## Mimari
 
 ```mermaid
-flowchart TD
-    Entur["Entur GTFS-RT<br/>Vehicle Positions"] --> Feed["HTTP / Protobuf<br/>Feed Service"]
-    Feed --> Worker["Ingestion Worker<br/>zamanlayıcı"]
-    Worker --> Ingestion["Application<br/>VehicleIngestionService"]
-    Ingestion --> Changes["Doğrulama ve<br/>değişiklik algılama"]
-
-    Changes --> Live[("RAM<br/>güncel araçlar")]
-    Changes --> Queue["Sınırlı DB kuyruğu"]
-    Queue --> Writer["DbWriterWorker<br/>batch / retry"]
-    Writer --> DB[("PostgreSQL<br/>TimescaleDB")]
-
-    Live --> SignalR["SignalR<br/>istemci kuyrukları"]
-    SignalR --> UI["Next.js<br/>Zustand / MapLibre"]
-    Live --> Latest["Güncel araç REST API"]
-    Latest --> UI
-
-    DB --> History["Repository → Application<br/>Geçmiş REST API"]
-    History --> Query["TanStack Query / Zod"]
-    Query --> UI
-
-    GraphQL["Entur Journey Planner<br/>GraphQL"] --> Ref["Referans servisi<br/>IMemoryCache"]
-    Ref --> RefAPI["Hat / durak / sefer REST API"]
-    RefAPI --> Query
-
-    Retention["Retention Worker"] --> DB
-    Retention --> Live
+flowchart LR
+    Entur["Entur GTFS-RT<br/>konum, sefer, uyarı"] --> Workers["Arka plan servisleri"]
+    Workers --> Changes["Doğrulama ve<br/>değişiklik algılama"]
+    Changes --> Live[("Bellek<br/>güncel durum")]
+    Changes --> Queue["Sınırlı kuyruk"]
+    Queue --> Writer["Toplu yazma,<br/>yeniden deneme"]
+    Writer --> DB[("TimescaleDB<br/>son 3 saat")]
+    Live --> Hub["SignalR"]
+    Live --> Api["REST API"]
+    DB --> Api
+    Planner["Entur Journey Planner<br/>adlar, tarife"] --> Api
+    Hub --> Cache["TanStack Query<br/>önbelleği"]
+    Api --> Cache
+    Cache --> UI["React / MapLibre"]
 ```
 
-**Canlı durum ile geçmiş farklı yollardan ilerler.** Araçların son gözlemleri bellekte tutulur ve SignalR aracılığıyla yayınlanır. Geçmiş kayıtları sınırlı bir kuyruktan toplu olarak TimescaleDB'ye yazılır; arayüz bunları REST üzerinden sorgular. Veri toplama zamanlamasını `VehicleIngestionWorker`, akışın orkestrasyonunu Application katmanındaki `VehicleIngestionService` yönetir. REST tarafında Controller, Application servisi ve repository sorumlulukları ayrılmıştır.
+### Backend
 
-- **Veri kalitesi:** Eski veya yinelenen gözlemler ayıklanır. Eksik hız ve yön değerleri tahmin edilmez. Hat, durak veya sefer referansı bulunamadığında arayüz ilgili teknik kimliği yedek değer olarak gösterebilir.
-- **Zaman serisi saklama:** `vehicle_positions`, gözlem zamanı (`observed_at`) üzerinden hypertable'dır. Varsayılan saklama penceresi üç saattir. Uygulama worker'ı süresi geçmiş chunk'ları fiziksel olarak kaldırır.
-- **Kesintilere dayanıklılık:** Veritabanı geçici olarak erişilemez olduğunda writer yeniden dener. Yavaş SignalR istemcileri diğer istemcilerin yayın akışından ayrıştırılır; geride kalan istemciye güncel snapshot gönderilebilir.
-- **İstemci durumu:** Canlı araçlar Zustand'da, geçmiş ve referans REST yanıtları TanStack Query'de yönetilir. Zod, gelen REST yanıtlarının şemasını doğrular.
-
-## Ölçümler ve doğrulama
-
-Aşağıdaki sonuçlar **yerel Docker ortamında alınmış belirli ölçümlerdir**; günün tamamını temsil etmez ve bir performans garantisi değildir.
-
-### 17 Kasım 2026 — veri hacmi
-
-| Ölçüm | Sonuç |
-|---|---:|
-| 13.00–15.00 arasında backend tarafından alınmış, DB'de bulunan kayıtlar (`received_at_utc` bazlı) | **1.062.601** |
-| Saatlik ortalama (aynı iki saat, Türkiye saati) | **531.301 kayıt/saat** |
-| Ölçüm anındaki hypertable kayıt sayısı | **1.441.600** |
-| Hypertable boyutu (veri + indeksler) | **583 MB** |
-| Chunk sayısı | **37** (sıkıştırılmış: 0) |
-| Kaynak gözlemi → backend alımı gecikmesi, p95 | **18,05 sn** |
-
-Saatlik kayıt sayısı, fiziksel `INSERT` anına göre değil `received_at_utc` alanına göre gruplandırılmıştır. Gecikme ölçümü, 14.00–15.00 aralığındaki 550.538 kayıt için `received_at_utc - observed_at` farkıdır; **tarayıcıya uçtan uca yayın gecikmesi değildir**. Aynı örneklemde `speed` alanı kayıtların **%83,32'sinde** yoktu. Bu nedenle araç detaylarında hızın sık sık `-` görünmesi beklenebilir.
-
-**14 Kasım 2026 — saklama penceresi gözlemi:** Dört saati aşan ayrı bir çalışmada üç saatlik hypertable yaklaşık **483 MB** düzeyinde yataylaştı. Aşağıdaki grafik o gün alınan örnek noktaları gösterir; 17 Kasım'ın daha yüksek yazım trafiğiyle doğrudan aynı koşullarda değildir.
-
-![14 Kasım 2026'da ölçülen TimescaleDB hypertable boyutu](docs/screenshots/hypertable-boyutu.png)
-
-### Testler
-
-- **Backend:** 59 Application + 4 WebAPI xUnit testi (17 Kasım doğrulama kayıtları).
-- **Frontend:** 24 Vitest testi geçti; `npx tsc --noEmit` ve `npm run build` başarılı (17 Kasım).
-- **Yavaş istemci:** Uygulama içi SignalR publisher testinde hızlı istemci **81/81 batch** aldı; blokaj kaldırılan yavaş istemci **1 güncel snapshot** ile toparlandı. Bu, uçtan uca WebSocket yük testi değildir.
-- **Retention:** Kısa saklama penceresiyle ayrı Compose demosunda süresi dolan chunk'ların SQL ve log çıktılarıyla silindiği doğrulandı.
-
-<details>
-<summary>Dayanıklılık testlerinin çıktıları</summary>
-
-**Yavaş istemci izolasyonu**
-
-![Yavaş istemci test çıktısı](docs/screenshots/yavas-istemci-testi.png)
-
-**Retention: önce / sonra**
-
-![Eski chunk'ların silinmesi](docs/screenshots/retention-oncesi-sonrasi.png)
-
-</details>
-
-Ana uygulamanın testlerini yerel ortamda yeniden çalıştırmak için .NET 10 SDK ve Node.js/npm gerekir:
-
-```bash
-dotnet test backend/VehicleTracker.Application.Tests/VehicleTracker.Application.Tests.csproj -c Release
-dotnet test backend/VehicleTracker.WebApi.Tests/VehicleTracker.WebApi.Tests.csproj -c Release
-
-cd frontend
-npm ci
-npx vitest run
-npx tsc --noEmit
-npm run build
 ```
+Domain          varlıklar
+Application     iş kuralları, doğrulama, arayüz tanımları
+Infrastructure  Entur istemcileri, veritabanı, arka plan servisleri
+WebApi          controller'lar, SignalR hub'ı, hata yönetimi
+```
+
+Bağımlılıklar içe doğrudur ve bu kural `ArchitectureTests` ile denetlenir. Controller'lar yalnızca arayüzleri bilir, doğrulama FluentValidation sınıflarındadır.
+
+### Frontend
+
+```
+src/app         sayfa ve özelliklerin birleştirildiği yer
+src/features    vehicles, alerts, live-map, system-status
+src/shared      API istemcisi, gerçek zamanlı bağlantı, ortak bileşenler
+```
+
+Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler birbirini import edemez, dışarıya yalnızca `index.ts` ile açılır; aykırı bir import ESLint hatasıdır.
+
+### Kararlar
+
+- **Sunucu verisi yalnızca TanStack Query'dedir.** SignalR olayları aynı önbelleği günceller. Zustand'da sadece seçili araç ve bağlantı durumu, URL'de ise filtre durur. Böylece aynı verinin iki kopyası oluşmaz.
+- **API tipleri elle yazılmaz.** `backend/openapi.json` dosyasından üretilir. Bir backend testi bu dosyanın çalışan API ile, CI ise üretilen tiplerin bu dosyayla aynı olduğunu denetler.
+- **Canlı veri ile geçmiş ayrıdır.** Canlı yayın veritabanını beklemez; veritabanı kapansa bile harita çalışmaya devam eder ve yazılamayan kayıtlar yeniden denenir.
+- **Geçmiş bir hypertable'dır.** Süresi dolan veri satır satır değil, chunk olarak silinir.
+- **Yavaş istemci diğerlerini bekletmez.** Her SignalR istemcisinin kendi kuyruğu vardır; geride kalan istemciye birikmiş güncellemeler yerine güncel liste gönderilir.
+- **Varış saati tahmini = tarifedeki saat + yayınlanan gecikme.** Entur sefer güncellemelerinde yalnızca gecikme bulunur. Sefer, numarasının yanında hizmet günüyle de eşleştirilir; yoksa gece yarısını geçen bir sefer ertesi günün gecikmesini gösterebilir.
+- **Aynı uyarılar birleştirilir.** Kaynak aynı metni her hat için ayrı ayrı yayınlayabiliyor.
 
 ## API
 
 | Yöntem | Uç nokta |
 |---|---|
-| `GET` | `/api/vehicles/latest?routeId=&search=` |
-| `GET` | `/api/vehicles/{vehicleId}/history?from=&to=&page=1&pageSize=50` |
+| `GET` | `/api/vehicles/latest?route=&search=` |
+| `GET` | `/api/vehicles/{vehicleId}/history?from=&to=&page=&pageSize=` |
 | `GET` | `/api/vehicles/reference?routeId=&stopId=&tripId=` |
+| `GET` | `/api/trips/{tripId}/progress?serviceDate=` |
+| `GET` | `/api/alerts` |
 | `GET` | `/api/system/status` |
-| SignalR | `/hubs/vehicles` (`ReceiveSnapshot`, `ReceiveUpdates`) |
+| `GET` | `/health/live`, `/health/ready` |
+| SignalR | `/hubs/vehicles`: `ReceiveSnapshot`, `ReceiveUpdates`, `AlertsChanged` |
 
-Geçmiş API'si UTC zaman aralığı ve sunucu taraflı sayfalama kullanır. Entur Journey Planner üzerinden alınan sefer bilgileri planlanan güzergâh referanslarıdır; **anlık varış süresi (ETA) tahmini değildir**.
+## Testler
 
-## Sınırlar ve geliştirme alanları
+| Proje | Sayı | Kapsam |
+|---|---:|---|
+| `Application.Tests` | 61 | İş kuralları |
+| `Infrastructure.Tests` | 27 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
+| `WebApi.Tests` | 27 | Controller, SignalR yayını, mimari kurallar |
+| `IntegrationTests` | 11 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
+| Vitest | 54 | Saf fonksiyonlar, MSW ile bileşenler |
+| Playwright | 4 senaryo | Masaüstü ve 375 px; backend taklit edilir |
 
-- **Kalıcılık:** Yazılmamış batch'ler RAM kuyruğunda olduğundan ani süreç/donanım arızasında veri kaybı olabilir. Kalıcı outbox veya dayanıklı mesaj kuyruğu mevcut değildir.
-- **Rota izi:** Mevcut istemci en fazla iki sayfadan yaklaşık **1.000 geçmiş noktası** çizer. Çok yoğun araçlarda seçilen aralığın tamamını kapsamayabilir.
-- **Ölçek ve test:** Çoklu backend dağıtımı, gerçek ağ altında yük testi, veritabanı entegrasyon testleri ve tarayıcı uçtan uca testleri geliştirmeye açıktır.
-- **Güvenlik ve veri kapsamı:** Bu sürüm yerel demo amaçlıdır; genel internete açık kullanım için kimlik doğrulama, erişim kontrolü ve dağıtım sertleştirmesi gerekir. GTFS-RT Trip Updates ve Service Alerts akışları tüketilmez.
+```bash
+dotnet test backend/VehicleTracker.slnx
+
+cd frontend
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
+
+Backend sözleşmesi değiştiğinde `UPDATE_OPENAPI=1` ortam değişkeniyle entegrasyon testleri, ardından `npm run generate:api` çalıştırılır.
+
+## Ölçümler
+
+Yerel Docker ortamında alınmış tekil ölçümlerdir, performans garantisi değildir.
+
+**Hafta içi hacim, 17 Kasım 2026 Salı, 13.00–15.00 (Türkiye saati)**
+
+| Ölçüm | Sonuç |
+|---|---:|
+| Alınan kayıt | 1.062.601 |
+| Saatlik ortalama | 531.301 |
+| Tablo boyutu (1.441.600 kayıt, indekslerle) | 583 MB |
+| Kaynaktaki gözlemden backend'e gecikme, p95 | 18,05 sn |
+
+- Sabah yoğunluğu ölçülmedi; saatlik hacim o saatlerde daha yüksek olabilir.
+- Aynı ölçümde kayıtların %83,32'sinde hız bilgisi yoktu. Arayüz bu değeri tahmin etmez, bilinmediğini gösterir.
+- Dört saatlik ayrı bir çalışmada (14 Kasım) tablo boyutu üç saatlik saklama süresi dolunca yaklaşık 483 MB'ta sabitlendi:
+
+![Tablo boyutunun zamana göre değişimi](docs/screenshots/hypertable-boyutu.png)
+
+Kaynağın kendi davranışı (güncelleme sıklığı, eksik alanlar, yinelenen kayıtlar) `backend/tools/VehicleTracker.FeedProbe` ile ölçüldü: [ölçüm raporu](docs/measurements/feed-probe-2026-11-06.txt).
+
+<details>
+<summary>Dayanıklılık denemelerinin çıktıları (Kasım 2026)</summary>
+
+**Yavaş istemci:** hızlı istemci 81 güncellemenin 81'ini aldı, yavaş istemci tek bir güncel listeyle toparlandı.
+
+![Yavaş istemci testi](docs/screenshots/yavas-istemci-testi.png)
+
+**Eski verinin silinmesi:** kısa saklama süresi tanımlayan `docker-compose.demo.yml` ile.
+
+![Eski chunk'ların silinmesi](docs/screenshots/retention-oncesi-sonrasi.png)
+
+</details>
+
+## Sınırlar
+
+- Yazılmayı bekleyen kayıtlar bellektedir; backend o sırada çökerse kaybolur.
+- Güncel durum tek bir backend örneğinin belleğindedir. Birden fazla örnek için ortak bir depo ve SignalR backplane gerekir.
+- Kimlik doğrulama yoktur: veri herkese açıktır ve uygulamada kullanıcı kavramı bulunmaz. İnternete açılacaksa en azından istek sınırlaması ve HTTPS eklenmelidir.
+- Her istemci bütün araçları alır; hatta göre SignalR aboneliği yoktur.
+- Durak ve hat adları statik GTFS paketinden değil, ihtiyaç oldukça Journey Planner'dan alınıp önbelleğe konur.
+- Uyarı metinleri kaynaktaki dilde gösterilir (çoğunlukla Norveççe), çevrilmez.
 
 ## Geliştirme notu
 
-Bu projenin geliştirilmesinde **yapay zekâ araçlarından yararlanılmıştır**. Araçlar kod geliştirme, hata ayıklama, arayüz iyileştirmeleri ve dokümantasyon süreçlerinde destek amacıyla kullanılmış; uygulamanın davranışı testler ve yerel ölçümlerle değerlendirilmiştir.
+Bu projede kod yazımı, yeniden düzenleme, test ve dokümantasyon aşamalarında **yapay zekâ araçlarından yararlanılmıştır**.
 
-**Veri ve harita atıfları:** [Entur](https://developer.entur.no/open-data/realtime) verileri [NLOD 2.0](https://data.norge.no/nlod/en/2.0) koşullarıyla sunulmaktadır. Harita altlığı © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright). Bu proje Entur tarafından onaylanmış veya desteklenmiş bir ürün değildir.
+Entur verileri [NLOD 2.0](https://data.norge.no/nlod/en/2.0) lisansıyla sunulur. Harita © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright). Bu proje Entur'un resmî bir ürünü değildir.
