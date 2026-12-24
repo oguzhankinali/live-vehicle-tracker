@@ -4,74 +4,66 @@ using VehicleTracker.Application.Common.Models;
 
 namespace VehicleTracker.Infrastructure.Services;
 
-public sealed class SystemMetricsService : ISystemMetricsService
+public sealed class SystemMetricsService(TimeProvider timeProvider) : ISystemMetricsService
 {
-    private readonly DateTime _startTimeUtc = DateTime.UtcNow;
-    private DateTime? _lastSuccessfulPollUtc;
+    private const int SecondsPerMinute = 60;
+    private const int WindowMinutes = 60;
+
+    private readonly DateTimeOffset _startedAt = timeProvider.GetUtcNow();
+
+    // Written records grouped by minute; the sum of the last 60 buckets is the hourly count.
+    private readonly ConcurrentDictionary<long, long> _recordsByMinute = new();
+
+    private long _lastSuccessfulPollTicks;
+    private long _totalRecordsWritten;
     private int _failedPollAttempts;
     private int _connectedClientCount;
-    private long _totalRecordsWritten;
 
-    // Son 1 saati dakikalık dilimler (bucket) halinde tutan thread-safe sayaç
-    private readonly ConcurrentDictionary<long, long> _hourlyMinuteBuckets = new();
+    public void RecordSuccessfulPoll() =>
+        Interlocked.Exchange(ref _lastSuccessfulPollTicks, timeProvider.GetUtcNow().UtcTicks);
 
-    public void RecordSuccessfulPoll(int _)
-    {
-        _lastSuccessfulPollUtc = DateTime.UtcNow;
-    }
+    public void RecordFailedPoll() => Interlocked.Increment(ref _failedPollAttempts);
 
     public void RecordRecordsWritten(int count)
     {
-        if (count <= 0) return;
+        if (count <= 0)
+        {
+            return;
+        }
 
         Interlocked.Add(ref _totalRecordsWritten, count);
-
-        var currentMinute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
-        _hourlyMinuteBuckets.AddOrUpdate(currentMinute, count, (_, existing) => existing + count);
-
-        PruneOldBuckets(currentMinute);
+        _recordsByMinute.AddOrUpdate(CurrentMinute(), count, (_, existing) => existing + count);
+        RemoveBucketsOutsideWindow();
     }
 
-    public void RecordFailedPoll()
-    {
-        Interlocked.Increment(ref _failedPollAttempts);
-    }
+    public void IncrementConnectedClients() => Interlocked.Increment(ref _connectedClientCount);
 
-    public void IncrementConnectedClients()
-    {
-        Interlocked.Increment(ref _connectedClientCount);
-    }
-
-    public void DecrementConnectedClients()
-    {
-        Interlocked.Decrement(ref _connectedClientCount);
-    }
+    public void DecrementConnectedClients() => Interlocked.Decrement(ref _connectedClientCount);
 
     public SystemStatusDto GetStatus()
     {
-        var currentMinute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
-        PruneOldBuckets(currentMinute);
+        RemoveBucketsOutsideWindow();
 
-        var writtenLastHour = _hourlyMinuteBuckets.Values.Sum();
+        var lastPollTicks = Interlocked.Read(ref _lastSuccessfulPollTicks);
 
         return new SystemStatusDto(
-            LastSuccessfulPollUtc: _lastSuccessfulPollUtc,
-            RecordsWrittenLastHour: writtenLastHour,
+            LastSuccessfulPollUtc: lastPollTicks == 0 ? null : new DateTime(lastPollTicks, DateTimeKind.Utc),
+            RecordsWrittenLastHour: _recordsByMinute.Values.Sum(),
             TotalRecordsWritten: Interlocked.Read(ref _totalRecordsWritten),
-            FailedPollAttempts: _failedPollAttempts,
-            ConnectedClientCount: Math.Max(0, _connectedClientCount),
-            UptimeSeconds: (DateTime.UtcNow - _startTimeUtc).TotalSeconds); // TotalSeconds olarak dönüyoruz
+            FailedPollAttempts: Volatile.Read(ref _failedPollAttempts),
+            ConnectedClientCount: Volatile.Read(ref _connectedClientCount),
+            UptimeSeconds: (timeProvider.GetUtcNow() - _startedAt).TotalSeconds);
     }
 
-    private void PruneOldBuckets(long currentMinute)
+    private long CurrentMinute() => timeProvider.GetUtcNow().ToUnixTimeSeconds() / SecondsPerMinute;
+
+    private void RemoveBucketsOutsideWindow()
     {
-        var thresholdMinute = currentMinute - 60;
-        foreach (var key in _hourlyMinuteBuckets.Keys)
+        var oldestMinute = CurrentMinute() - WindowMinutes;
+
+        foreach (var minute in _recordsByMinute.Keys.Where(minute => minute <= oldestMinute))
         {
-            if (key < thresholdMinute)
-            {
-                _hourlyMinuteBuckets.TryRemove(key, out _);
-            }
+            _recordsByMinute.TryRemove(minute, out _);
         }
     }
 }

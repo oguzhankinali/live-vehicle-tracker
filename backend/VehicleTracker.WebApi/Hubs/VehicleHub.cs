@@ -1,45 +1,30 @@
 using Microsoft.AspNetCore.SignalR;
 using VehicleTracker.Application.Common.Interfaces;
-using VehicleTracker.WebApi.Services;
 
 namespace VehicleTracker.WebApi.Hubs;
 
-public sealed class VehicleHub : Hub
+public sealed class VehicleHub(
+    IVehicleQueryService vehicles,
+    ISystemMetricsService metrics,
+    IHubClientRegistry clients) : Hub
 {
-    private readonly IVehicleLiveStateStore _liveStore;
-    private readonly ISystemMetricsService _metrics;
-    private readonly IVehicleClientRegistry _clientRegistry;
-
-    public VehicleHub(
-        IVehicleLiveStateStore liveStore,
-        ISystemMetricsService metrics,
-        IVehicleClientRegistry clientRegistry)
-    {
-        _liveStore = liveStore;
-        _metrics = metrics;
-        _clientRegistry = clientRegistry;
-    }
+    public const string Path = "/hubs/vehicles";
 
     public override async Task OnConnectedAsync()
     {
-        _metrics.IncrementConnectedClients();
+        metrics.IncrementConnectedClients();
 
-        _clientRegistry.AddClient(Context.ConnectionId);
+        // Registered before the snapshot is read, so no update can fall between the two.
+        clients.AddClient(Context.ConnectionId);
 
-        var snapshot = _liveStore.GetAllLatest();
-
-        await Clients.Caller.SendAsync(
-            VehicleHubMethods.ReceiveSnapshot,
-            snapshot);
-
+        await Clients.Caller.SendAsync(HubEvents.ReceiveSnapshot, vehicles.GetLatest());
         await base.OnConnectedAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-        _metrics.DecrementConnectedClients();
-
-        _clientRegistry.RemoveClient(Context.ConnectionId);
+        metrics.DecrementConnectedClients();
+        clients.RemoveClient(Context.ConnectionId);
 
         return base.OnDisconnectedAsync(exception);
     }

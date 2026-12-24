@@ -4,10 +4,15 @@ namespace VehicleTracker.Application.Common.Interfaces;
 
 public interface ISystemMetricsService
 {
-    void RecordSuccessfulPoll(int writtenCount);
+    void RecordSuccessfulPoll();
+
     void RecordFailedPoll();
-    void IncrementConnectedClients();
-    void DecrementConnectedClients();
+
     void RecordRecordsWritten(int count);
+
+    void IncrementConnectedClients();
+
+    void DecrementConnectedClients();
+
     SystemStatusDto GetStatus();
 }

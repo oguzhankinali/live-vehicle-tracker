@@ -10,8 +10,8 @@ public sealed class VehiclePositionConfiguration : IEntityTypeConfiguration<Vehi
     {
         builder.ToTable("vehicle_positions");
 
-        // TimescaleDB Hypertable Kuralı: Partition kolonu (observed_at) Primary Key içinde yer almak zorundadır.
-        // Aynı zamanda (feed_entity_id, observed_at) çifti doğal idempotency anahtarımızdır.
+        // A hypertable requires its partition column (observed_at) in every unique key. The pair is also
+        // the natural idempotency key: the same observation can be written twice without duplicates.
         builder.HasKey(x => new { x.FeedEntityId, x.Timestamp })
             .HasName("pk_vehicle_positions");
 
@@ -88,12 +88,12 @@ public sealed class VehiclePositionConfiguration : IEntityTypeConfiguration<Vehi
             .HasColumnType("timestamp with time zone")
             .IsRequired();
 
-        // İndeks 1: Araç geçmişi sorgusu performansı için: WHERE vehicle_id = ? ORDER BY observed_at DESC
+        // Serves the history query: WHERE vehicle_id = ? ORDER BY observed_at DESC.
         builder.HasIndex(x => new { x.VehicleId, x.Timestamp })
             .IsDescending(false, true)
             .HasDatabaseName("ix_vehicle_positions_vehicle_id_observed_at");
 
-        // İndeks 2: Zaman aralığı ve retention sorguları için
+        // Serves time range queries over all vehicles.
         builder.HasIndex(x => x.Timestamp)
             .HasDatabaseName("ix_vehicle_positions_observed_at");
     }

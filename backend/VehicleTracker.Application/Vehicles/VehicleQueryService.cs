@@ -1,24 +1,14 @@
-using VehicleTracker.Application.Common;
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.Application.Common.Models;
 
 namespace VehicleTracker.Application.Vehicles;
 
-public sealed class VehicleQueryService : IVehicleQueryService
+public sealed class VehicleQueryService(IVehicleLiveStateStore liveStore) : IVehicleQueryService
 {
-    private readonly IVehicleLiveStateStore _liveStore;
-
-    public VehicleQueryService(IVehicleLiveStateStore liveStore)
+    public IReadOnlyList<VehiclePositionDto> GetLatest(string? route = null, string? search = null)
     {
-        _liveStore = liveStore;
-    }
-
-    public IReadOnlyList<VehiclePositionDto> GetLatest(
-        string? routeId,
-        string? search)
-    {
-        return VehicleFilter
-            .Apply(_liveStore.GetAllLatest(), routeId, search)
+        return liveStore.GetAllLatest()
+            .Where(vehicle => VehicleFilter.Matches(vehicle, route, search))
             .Select(VehiclePositionDto.From)
             .ToList();
     }

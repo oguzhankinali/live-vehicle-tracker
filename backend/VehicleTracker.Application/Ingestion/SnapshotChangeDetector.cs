@@ -1,29 +1,27 @@
+using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.Application.Common.Models;
 using VehicleTracker.Domain.Entities;
 
 namespace VehicleTracker.Application.Ingestion;
 
-public sealed class SnapshotChangeDetector
+/// <summary>
+/// The feed repeats the full snapshot on every poll. This keeps only observations that are
+/// newer than the last one accepted for the same feed entity.
+/// </summary>
+public sealed class SnapshotChangeDetector : ISnapshotChangeDetector
 {
-    private static readonly IReadOnlyList<VehiclePositionRecord> NoRecords =
-        Array.Empty<VehiclePositionRecord>();
-
-    private readonly Dictionary<string, DateTime> _lastObservedByEntity = new();
+    private readonly Dictionary<string, DateTime> _lastObservedByEntity = [];
     private string? _lastPayloadSha256;
 
     public DetectionResult Detect(VehicleFeedResult feed, TimeSpan retention)
     {
         if (feed.PayloadSha256 == _lastPayloadSha256)
         {
-            return new DetectionResult(
-                SnapshotDisposition.DuplicatePayload,
-                NoRecords,
-                0,
-                0);
+            return new DetectionResult(SnapshotDisposition.DuplicatePayload, [], 0, 0);
         }
 
         var threshold = feed.ReceivedAtUtc - retention;
-        var candidates = new List<VehiclePositionRecord>();
+        var accepted = new List<VehiclePositionRecord>();
         var skippedOutsideRetention = 0;
         var skippedNotNewer = 0;
 
@@ -32,26 +30,23 @@ public sealed class SnapshotChangeDetector
             if (record.Timestamp < threshold)
             {
                 skippedOutsideRetention++;
-                continue;
             }
-
-            if (_lastObservedByEntity.TryGetValue(
-                    record.FeedEntityId,
-                    out var lastObserved)
+            else if (_lastObservedByEntity.TryGetValue(record.FeedEntityId, out var lastObserved)
                 && record.Timestamp <= lastObserved)
             {
                 skippedNotNewer++;
-                continue;
             }
-
-            candidates.Add(record);
+            else
+            {
+                accepted.Add(record);
+            }
         }
 
-        Prune(threshold);
+        RemoveObservationsOlderThan(threshold);
 
         return new DetectionResult(
             SnapshotDisposition.Processed,
-            candidates,
+            accepted,
             skippedOutsideRetention,
             skippedNotNewer);
     }
@@ -62,9 +57,7 @@ public sealed class SnapshotChangeDetector
     {
         foreach (var record in processedRecords)
         {
-            if (!_lastObservedByEntity.TryGetValue(
-                    record.FeedEntityId,
-                    out var current)
+            if (!_lastObservedByEntity.TryGetValue(record.FeedEntityId, out var current)
                 || record.Timestamp > current)
             {
                 _lastObservedByEntity[record.FeedEntityId] = record.Timestamp;
@@ -74,26 +67,15 @@ public sealed class SnapshotChangeDetector
         _lastPayloadSha256 = payloadSha256;
     }
 
-    private void Prune(DateTime threshold)
+    private void RemoveObservationsOlderThan(DateTime threshold)
     {
-        List<string>? expired = null;
-
+        // Removing entries while enumerating a Dictionary is allowed since .NET Core 3.0.
         foreach (var (entityId, observedAt) in _lastObservedByEntity)
         {
             if (observedAt < threshold)
             {
-                (expired ??= new List<string>()).Add(entityId);
+                _lastObservedByEntity.Remove(entityId);
             }
-        }
-
-        if (expired is null)
-        {
-            return;
-        }
-
-        foreach (var entityId in expired)
-        {
-            _lastObservedByEntity.Remove(entityId);
         }
     }
 }

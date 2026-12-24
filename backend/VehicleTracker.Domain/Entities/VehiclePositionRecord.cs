@@ -12,7 +12,7 @@ public class VehiclePositionRecord
     public string? TripId { get; set; }
     public string? RouteId { get; set; }
 
-    // bigint / uint32 uyumu için long?
+    // The feed uses uint32, which PostgreSQL can only hold as bigint.
     public long? DirectionId { get; set; }
 
     public double Latitude { get; set; }

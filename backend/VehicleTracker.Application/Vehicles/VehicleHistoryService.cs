@@ -1,40 +1,40 @@
+using Microsoft.Extensions.Options;
+using VehicleTracker.Application.Common.Extensions;
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.Application.Common.Models;
 using VehicleTracker.Application.Ingestion;
-using VehicleTracker.Domain.Entities;
 
 namespace VehicleTracker.Application.Vehicles;
 
-public sealed class VehicleHistoryService : IVehicleHistoryService
+public sealed class VehicleHistoryService(
+    IVehicleHistoryRepository repository,
+    IOptions<IngestionOptions> options,
+    TimeProvider timeProvider) : IVehicleHistoryService
 {
-    private readonly IVehicleHistoryRepository _repository;
-    private readonly VehicleHistoryQueryValidator _validator;
-    private readonly IngestionOptions _options;
-    private readonly TimeProvider _timeProvider;
-
-    public VehicleHistoryService(
-        IVehicleHistoryRepository repository,
-        VehicleHistoryQueryValidator validator,
-        IngestionOptions options,
-        TimeProvider timeProvider)
-    {
-        _repository = repository;
-        _validator = validator;
-        _options = options;
-        _timeProvider = timeProvider;
-    }
-
-    public Task<PagedResult<VehiclePositionRecord>> GetHistoryAsync(
-        VehicleHistoryQuery query,
+    public async Task<PagedResult<VehiclePositionDto>> GetHistoryAsync(
+        string vehicleId,
+        VehicleHistoryRequest request,
         CancellationToken cancellationToken = default)
     {
-        var normalizedQuery = _validator.ValidateAndNormalize(
-            query,
-            _options.Retention,
-            _timeProvider.GetUtcNow().UtcDateTime);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var retentionStart = now - options.Value.Retention;
 
-        return _repository.GetHistoryAsync(
-            normalizedQuery,
+        var from = request.From?.AsUtc() ?? retentionStart;
+        var to = request.To?.AsUtc() ?? now;
+
+        // Expired chunks may still exist for a moment, so the window is enforced here as well.
+        from = from < retentionStart ? retentionStart : from;
+        to = to > now ? now : to;
+
+        if (from > to)
+        {
+            return PagedResult<VehiclePositionDto>.Empty(request.Page, request.PageSize);
+        }
+
+        var history = await repository.GetHistoryAsync(
+            new VehicleHistoryCriteria(vehicleId, from, to, request.Page, request.PageSize),
             cancellationToken);
+
+        return history.Map(VehiclePositionDto.From);
     }
 }

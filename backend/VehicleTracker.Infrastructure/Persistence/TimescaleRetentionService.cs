@@ -4,42 +4,24 @@ using VehicleTracker.Application.Common.Interfaces;
 
 namespace VehicleTracker.Infrastructure.Persistence;
 
-public sealed class TimescaleRetentionService : IVehicleRetentionService
+public sealed class TimescaleRetentionService(NpgsqlDataSource dataSource) : IVehicleRetentionService
 {
     private const int CommandTimeoutSeconds = 30;
 
-    // TimescaleDB'nin drop_chunks fonksiyonu satır silmez; süresi dolan fiziksel 
-    // chunk tablolarını işletim sistemi düzeyinde drop eder. Lock ve bloat oluşmaz.
+    // drop_chunks removes whole chunk tables instead of deleting rows, which avoids long locks and bloat.
     private const string DropChunksSql = """
-        SELECT count(*) 
+        SELECT count(*)
         FROM drop_chunks('vehicle_positions', older_than => @cutoff);
         """;
 
-    private readonly NpgsqlDataSource _dataSource;
-
-    public TimescaleRetentionService(NpgsqlDataSource dataSource)
-    {
-        _dataSource = dataSource;
-    }
-
-    public async Task<int> DropStaleChunksAsync(
-        TimeSpan retentionWindow, 
+    public async Task<int> DropChunksOlderThanAsync(
+        DateTime thresholdUtc,
         CancellationToken cancellationToken = default)
     {
-        var cutoff = DateTime.UtcNow - retentionWindow;
+        await using var command = dataSource.CreateCommand(DropChunksSql);
+        command.CommandTimeout = CommandTimeoutSeconds;
+        command.Parameters.Add(new NpgsqlParameter("cutoff", NpgsqlDbType.TimestampTz) { Value = thresholdUtc });
 
-        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(DropChunksSql, connection)
-        {
-            CommandTimeout = CommandTimeoutSeconds
-        };
-
-        command.Parameters.Add(new NpgsqlParameter("cutoff", NpgsqlDbType.TimestampTz)
-        {
-            Value = cutoff
-        });
-
-        var result = await command.ExecuteScalarAsync(cancellationToken);
-        return Convert.ToInt32(result);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
     }
 }

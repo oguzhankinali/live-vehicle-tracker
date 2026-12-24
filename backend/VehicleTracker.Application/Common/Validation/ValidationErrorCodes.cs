@@ -1,8 +1,8 @@
 namespace VehicleTracker.Application.Common.Validation;
 
+/// <summary>Stable codes for API clients. They are also the keys of the localized messages.</summary>
 public static class ValidationErrorCodes
 {
-    public const string VehicleIdRequired = "VEHICLE_ID_REQUIRED";
     public const string InvalidPage = "INVALID_PAGE";
     public const string InvalidPageSize = "INVALID_PAGE_SIZE";
     public const string PageOffsetTooLarge = "PAGE_OFFSET_TOO_LARGE";

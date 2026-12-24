@@ -7,13 +7,13 @@ public sealed record PagedResult<T>(
     int PageSize)
 {
     public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
-    public bool HasNextPage => Page < TotalPages;
-    public bool HasPreviousPage => Page > 1;
-}
 
-public sealed record VehicleHistoryQuery(
-    string VehicleId,
-    DateTime? FromUtc = null,
-    DateTime? ToUtc = null,
-    int Page = 1,
-    int PageSize = 50);
+    public bool HasNextPage => Page < TotalPages;
+
+    public bool HasPreviousPage => Page > 1;
+
+    public static PagedResult<T> Empty(int page, int pageSize) => new([], 0, page, pageSize);
+
+    public PagedResult<TResult> Map<TResult>(Func<T, TResult> selector) =>
+        new(Items.Select(selector).ToList(), TotalCount, Page, PageSize);
+}
