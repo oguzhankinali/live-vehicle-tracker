@@ -48,6 +48,19 @@ test('keeps the filter when the language changes', async ({ page }) => {
   await expect(page.getByText('1 of 2 vehicles')).toBeVisible();
 });
 
+test('clearing the filter empties the fields and shows every vehicle', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/en?search=2002&route=Line:54');
+  await openSidebar(page);
+
+  await page.getByRole('button', { name: 'Clear filter' }).click();
+
+  await expect(page.getByText('2 vehicles', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Search vehicles')).toHaveValue('');
+  await expect(page.getByLabel('Filter by line')).toHaveValue('');
+  await expect(page).toHaveURL(/\/en$/);
+});
+
 test('nothing is wider than the screen', async ({ page }) => {
   await mockBackend(page);
   await page.goto('/tr');

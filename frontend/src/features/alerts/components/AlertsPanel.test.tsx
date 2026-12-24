@@ -45,6 +45,14 @@ test('narrows the list and marks the language of a foreign text', async () => {
   expect(screen.getByText('1 active alert')).toBeTruthy();
 });
 
+test('does not repeat a description that equals the header', async () => {
+  const texts = [{ text: 'Stop closed', language: 'en' }];
+  respondWith([createAlert({ header: texts, description: texts })]);
+  renderWithProviders(<AlertsPanel />);
+
+  expect(await screen.findAllByText('Stop closed')).toHaveLength(1);
+});
+
 test('reloads when the hub reports a change', async () => {
   respondWith([createAlert()]);
   renderWithProviders(<AlertsPanel />);

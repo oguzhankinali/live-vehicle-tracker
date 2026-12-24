@@ -19,7 +19,7 @@ export function AlertItem({ alert }: { alert: ServiceAlert }) {
         {header?.text ?? t('untitled')}
       </summary>
       <div className="mt-2 space-y-2">
-        {description && (
+        {description && description.text !== header?.text && (
           <p className="whitespace-pre-line wrap-anywhere" lang={description.language ?? undefined}>
             {description.text}
           </p>
