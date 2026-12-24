@@ -17,7 +17,7 @@ export function VehicleTooltip({ vehicle }: { vehicle: MapVehicle }) {
       closeButton={false}
       closeOnClick={false}
       // The stylesheet of MapLibre lets the content catch the pointer, which would end the hover.
-      className="[&_.maplibregl-popup-content]:pointer-events-none!"
+      className="[&_.maplibregl-popup-content]:pointer-events-none! [&_.maplibregl-popup-tip]:hidden"
     >
       <span className="text-sm text-foreground">{vehicle.title}</span>
     </Popup>

@@ -4,6 +4,7 @@ import { SystemStatusDialog } from '@/features/system-status';
 import { Button } from '@/shared/ui/Button';
 import { ConnectionStatus } from './ConnectionStatus';
 import { LanguageLink } from './LanguageLink';
+import { ThemeToggle } from './ThemeToggle';
 
 interface AppHeaderProps {
   isSidebarOpen: boolean;
@@ -30,6 +31,7 @@ export function AppHeader({ isSidebarOpen, onToggleSidebar }: AppHeaderProps) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <SystemStatusDialog />
+        <ThemeToggle />
         <LanguageLink />
       </div>
     </header>

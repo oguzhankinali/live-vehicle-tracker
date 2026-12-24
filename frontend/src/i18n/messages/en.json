@@ -11,6 +11,10 @@
     "title": "This page could not be found.",
     "back": "Back to the map"
   },
+  "theme": {
+    "dark": "Switch to dark mode",
+    "light": "Switch to light mode"
+  },
   "connection": {
     "connected": "Live",
     "connecting": "Connecting",

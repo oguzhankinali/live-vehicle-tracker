@@ -28,6 +28,51 @@
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-surface: #161b22;
+  --color-subtle: #212831;
+  --color-foreground: #e6eaef;
+  --color-muted: #9aa5b3;
+  --color-border: #343d49;
+  --color-primary: #6cb0ee;
+  --color-success: #5cc08a;
+  --color-warning: #e0a84a;
+  --color-danger: #f28b82;
+  --color-overlay: rgb(0 0 0 / 60%);
+  --color-selected: #ff8a4c;
+  --color-trail: #c3d0de;
+  --color-trail-start: #5cc08a;
+  --color-trail-end: #ff8a4c;
+}
+
+/* The stylesheet of MapLibre only knows light controls. */
+[data-theme='dark'] {
+  .maplibregl-ctrl-group,
+  .maplibregl-ctrl.maplibregl-ctrl-attrib,
+  .maplibregl-popup-content {
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+  }
+
+  .maplibregl-ctrl-group button + button {
+    border-top-color: var(--color-border);
+  }
+
+  .maplibregl-ctrl-attrib a {
+    color: inherit;
+  }
+
+  .maplibregl-ctrl-icon,
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
+
 @layer base {
   body {
     @apply bg-surface text-foreground;
