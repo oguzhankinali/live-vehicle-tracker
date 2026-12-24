@@ -13,7 +13,7 @@ Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.
 ## Özellikler
 
 - **Canlı harita:** Konumlar SignalR ile gelir. Bağlantı durumu üst çubukta görünür, kopan bağlantı kendiliğinden yeniden kurulur ve tam listeyle eşitlenir.
-- **Arama ve filtre:** Hat numarası, güzergâh, işletme veya araç numarası tek kutudan aranır ("AtB 13" gibi; "bodo" yazınca "Bodø" bulunur). Araç türü ve hat da seçilebilir. Filtre URL'de tutulur, bağlantı paylaşıldığında korunur.
+- **Arama ve filtre:** Hat numarası, güzergâh, işletme veya araç numarası tek kutudan aranır ("AtB 13" gibi; "bodo" yazınca "Bodø" bulunur). Araç türü ve hat da seçilebilir. Araçlar hatlarına göre gruplanır. Filtre URL'de tutulur, bağlantı paylaşıldığında korunur.
 - **Araç ayrıntıları:** Hat, işletme, sefer, durak, doluluk, gecikme ve sıradaki en fazla beş durağın tahmini varış saati. Yayınlanmayan bilgi boş satır olarak gösterilmez.
 - **Konum geçmişi:** 30 dakika, 1 saat veya 3 saat. Tablo sunucuda sayfalanır, iz haritada çizilir ve canlı konumlarla uzar.
 - **Hizmet uyarıları:** O an geçerli uyarılar, etkilediği hat ve durak adlarıyla listelenir ve aranır; seçili aracı ilgilendirenler araç panelinde de görünür.
@@ -97,6 +97,7 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 - **Geçmiş bir hypertable'dır.** Süresi dolan veri satır satır değil, chunk olarak silinir.
 - **Yavaş istemci diğerlerini bekletmez.** Her SignalR istemcisinin kendi kuyruğu vardır; geride kalan istemciye birikmiş güncellemeler yerine güncel liste gönderilir.
 - **Varış saati tahmini = tarifedeki saat + yayınlanan gecikme.** Entur sefer güncellemelerinde yalnızca gecikme bulunur. Sefer, numarasının yanında hizmet günüyle de eşleştirilir; yoksa gece yarısını geçen bir sefer ertesi günün gecikmesini gösterebilir.
+- **İstekler sınırlıdır.** Her istemci adresi dakikada en fazla 300 istek yapabilir, arama terimi en fazla 100 karakterdir. Sınırsız uzunlukta bir arama sunucuyu bir saniyeden fazla meşgul edebiliyordu.
 - **Aynı uyarılar birleştirilir.** Kaynak aynı metni her hat için ayrı ayrı yayınlayabiliyor.
 - **Kimlik yerine ad gösterilir.** Canlı akışta hat yalnızca `ATB:Line:2_13` gibi bir kimliktir. Numarası, adı ve işletmesi Entur'un Journey Planner servisinden tek sorguda alınıp 12 saat saklanır. Yalnızca sefer kimliği taşıyan uyarıların hattı da böyle bulunur. Servis kapalıysa harita çalışmaya devam eder, hat "bilgisi yok" olarak görünür.
 - **Eski konum belli edilir.** [GTFS-Realtime önerilerine](https://gtfs.org/documentation/realtime/realtime-best-practices/) göre konum 90 saniyeden eski olmamalıdır; daha eskiyse araç panelinde uyarı çıkar.
@@ -121,10 +122,10 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 |---|---:|---|
 | `Application.Tests` | 71 | İş kuralları |
 | `Infrastructure.Tests` | 38 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
-| `WebApi.Tests` | 27 | Controller, SignalR yayını, mimari kurallar |
-| `IntegrationTests` | 12 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
-| Vitest | 86 | Saf fonksiyonlar, MSW ile bileşenler |
-| Playwright | 5 senaryo | Masaüstü ve 375 px; backend taklit edilir |
+| `WebApi.Tests` | 29 | Controller, SignalR yayını, mimari kurallar |
+| `IntegrationTests` | 15 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
+| Vitest | 88 | Saf fonksiyonlar, MSW ile bileşenler |
+| Playwright | 6 senaryo | Masaüstü ve 375 px; backend taklit edilir |
 
 ```bash
 dotnet test backend/VehicleTracker.slnx
@@ -178,7 +179,7 @@ Kaynağın kendi davranışı (güncelleme sıklığı, eksik alanlar, yinelenen
 
 - Yazılmayı bekleyen kayıtlar bellektedir; backend o sırada çökerse kaybolur.
 - Güncel durum tek bir backend örneğinin belleğindedir. Birden fazla örnek için ortak bir depo ve SignalR backplane gerekir.
-- Kimlik doğrulama yoktur: veri herkese açıktır ve uygulamada kullanıcı kavramı bulunmaz. İnternete açılacaksa en azından istek sınırlaması ve HTTPS eklenmelidir.
+- Kimlik doğrulama yoktur: veri herkese açıktır ve uygulamada kullanıcı kavramı bulunmaz. İnternete açılacaksa HTTPS gerekir; araya bir ters vekil sunucu (reverse proxy) girerse istek sınırı için gerçek istemci adresi de iletilmelidir.
 - Her istemci bütün araçları alır; hatta göre SignalR aboneliği yoktur.
 - Oslo'nun işletmesi Ruter bu akışta araç konumu yayınlamıyor (Aralık 2026). Harita bu yüzden bütün ülkeyi gösteren bir görünümle açılır.
 - Araç türü filtresi yalnızca arayüzdedir, API'de karşılığı yoktur.
