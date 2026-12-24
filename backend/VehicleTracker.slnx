@@ -9,6 +9,7 @@
     <Project Path="VehicleTracker.Application.Tests/VehicleTracker.Application.Tests.csproj" />
     <Project Path="VehicleTracker.Infrastructure.Tests/VehicleTracker.Infrastructure.Tests.csproj" />
     <Project Path="VehicleTracker.WebApi.Tests/VehicleTracker.WebApi.Tests.csproj" />
+    <Project Path="VehicleTracker.IntegrationTests/VehicleTracker.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/VehicleTracker.FeedProbe/VehicleTracker.FeedProbe.csproj" />
