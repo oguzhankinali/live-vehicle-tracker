@@ -93,7 +93,7 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 
 - **Sunucu verisi yalnızca TanStack Query'dedir.** SignalR olayları aynı önbelleği günceller. Zustand'da sadece seçili araç ve bağlantı durumu, URL'de ise filtre durur. Böylece aynı verinin iki kopyası oluşmaz.
 - **API tipleri elle yazılmaz.** `backend/openapi.json` dosyasından üretilir. Bir backend testi bu dosyanın çalışan API ile, CI ise üretilen tiplerin bu dosyayla aynı olduğunu denetler.
-- **Canlı veri ile geçmiş ayrıdır.** Canlı yayın veritabanını beklemez; veritabanı kapansa bile harita çalışmaya devam eder ve yazılamayan kayıtlar yeniden denenir.
+- **Canlı veri ile geçmiş ayrıdır.** Canlı yayın veritabanını beklemez. Veritabanı kapanırsa harita çalışmaya devam eder, kayıtlar bellekte bekler ve yeniden denenir. Kesinti yaklaşık 50 dakikayı geçerse kuyruk dolar ve en eski kayıtlar atılır: geçmişte boşluk oluşur, harita durmaz.
 - **Geçmiş bir hypertable'dır.** Süresi dolan veri satır satır değil, chunk olarak silinir.
 - **Yavaş istemci diğerlerini bekletmez.** Her SignalR istemcisinin kendi kuyruğu vardır; geride kalan istemciye birikmiş güncellemeler yerine güncel liste gönderilir.
 - **Varış saati tahmini = tarifedeki saat + yayınlanan gecikme.** Entur sefer güncellemelerinde yalnızca gecikme bulunur. Sefer, numarasının yanında hizmet günüyle de eşleştirilir; yoksa gece yarısını geçen bir sefer ertesi günün gecikmesini gösterebilir.
@@ -121,10 +121,10 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 | Proje | Sayı | Kapsam |
 |---|---:|---|
 | `Application.Tests` | 71 | İş kuralları |
-| `Infrastructure.Tests` | 38 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
+| `Infrastructure.Tests` | 37 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
 | `WebApi.Tests` | 29 | Controller, SignalR yayını, mimari kurallar |
-| `IntegrationTests` | 15 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
-| Vitest | 88 | Saf fonksiyonlar, MSW ile bileşenler |
+| `IntegrationTests` | 16 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
+| Vitest | 97 | Saf fonksiyonlar, MSW ile bileşenler |
 | Playwright | 6 senaryo | Masaüstü ve 375 px; backend taklit edilir |
 
 ```bash
@@ -189,4 +189,4 @@ Kaynağın kendi davranışı (güncelleme sıklığı, eksik alanlar, yinelenen
 
 Bu projede kod yazımı, yeniden düzenleme, test ve dokümantasyon aşamalarında **yapay zekâ araçlarından yararlanılmıştır**.
 
-Entur verileri [NLOD 2.0](https://data.norge.no/nlod/en/2.0) lisansıyla sunulur. Harita © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright). Bu proje Entur'un resmî bir ürünü değildir.
+Entur verileri [NLOD 2.0](https://data.norge.no/nlod/en/2.0) lisansıyla sunulur. Harita © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright). Bu proje Entur'un resmî bir ürünü değildir. Kaynak kodu [MIT](LICENSE) lisanslıdır.
