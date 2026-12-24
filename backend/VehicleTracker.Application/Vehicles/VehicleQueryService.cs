@@ -12,11 +12,10 @@ public sealed class VehicleQueryService(
         liveStore.GetAllLatest().Select(VehiclePositionDto.From).ToList();
 
     public async Task<IReadOnlyList<VehiclePositionDto>> SearchAsync(
-        string? route,
-        string? search,
+        VehicleSearchRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(route) && string.IsNullOrWhiteSpace(search))
+        if (string.IsNullOrWhiteSpace(request.Route) && string.IsNullOrWhiteSpace(request.Search))
         {
             return GetLatest();
         }
@@ -27,7 +26,7 @@ public sealed class VehicleQueryService(
             vehicle.RouteId is { } routeId ? lines?.GetValueOrDefault(routeId) : null;
 
         return liveStore.GetAllLatest()
-            .Where(vehicle => VehicleFilter.Matches(vehicle, FindLine(vehicle), route, search))
+            .Where(vehicle => VehicleFilter.Matches(vehicle, FindLine(vehicle), request.Route, request.Search))
             .Select(VehiclePositionDto.From)
             .ToList();
     }

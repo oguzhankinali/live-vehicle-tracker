@@ -13,11 +13,11 @@ public sealed class VehiclesController(
 {
     [HttpGet("latest")]
     [ProducesResponseType<IReadOnlyList<VehiclePositionDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IReadOnlyList<VehiclePositionDto>>> GetLatest(
-        string? route,
-        string? search,
+        [FromQuery] VehicleSearchRequest request,
         CancellationToken cancellationToken) =>
-        Ok(await queryService.SearchAsync(route, search, cancellationToken));
+        Ok(await queryService.SearchAsync(request, cancellationToken));
 
     [HttpGet("{vehicleId}/history")]
     [ProducesResponseType<PagedResult<VehiclePositionDto>>(StatusCodes.Status200OK)]

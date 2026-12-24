@@ -6,9 +6,7 @@ public interface IVehicleQueryService
 {
     IReadOnlyList<VehiclePositionDto> GetLatest();
 
-    /// <summary>Both terms are optional, see VehicleFilter for the rules.</summary>
     Task<IReadOnlyList<VehiclePositionDto>> SearchAsync(
-        string? route,
-        string? search,
+        VehicleSearchRequest request,
         CancellationToken cancellationToken = default);
 }

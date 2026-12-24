@@ -10,4 +10,5 @@ public static class ValidationErrorCodes
     public const string StartTimeAfterEnd = "START_TIME_AFTER_END";
     public const string ReferenceIdRequired = "REFERENCE_ID_REQUIRED";
     public const string InvalidReferenceId = "INVALID_REFERENCE_ID";
+    public const string SearchTermTooLong = "SEARCH_TERM_TOO_LONG";
 }

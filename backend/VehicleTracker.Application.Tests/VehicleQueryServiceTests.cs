@@ -28,7 +28,7 @@ public sealed class VehicleQueryServiceTests
     [Fact]
     public async Task WithoutTerms_ReturnsAllVehiclesWithoutLookingUpLines()
     {
-        Assert.Equal(4, (await _service.SearchAsync(null, " ")).Count);
+        Assert.Equal(4, (await _service.SearchAsync(new VehicleSearchRequest(null, " "))).Count);
         await _references.DidNotReceiveWithAnyArgs().GetLinesAsync(default);
     }
 
@@ -40,7 +40,7 @@ public sealed class VehicleQueryServiceTests
             ["RUT:Line:2"] = new("RUT:Line:2", "2", "Skullerud", "metro", "Ruter", "Sporveien")
         });
 
-        var result = await _service.SearchAsync(route: null, search: "ruter");
+        var result = await _service.SearchAsync(new VehicleSearchRequest(Search: "ruter"));
 
         Assert.Equal("1003", Assert.Single(result).VehicleId);
     }
@@ -50,7 +50,7 @@ public sealed class VehicleQueryServiceTests
     {
         _references.GetLinesAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyDictionary<string, LineDto>?)null);
 
-        var result = await _service.SearchAsync(route: "VKT:Line:54", search: "1002");
+        var result = await _service.SearchAsync(new VehicleSearchRequest("VKT:Line:54", "1002"));
 
         Assert.Equal("1002", Assert.Single(result).VehicleId);
     }

@@ -27,4 +27,7 @@ ENV ASPNETCORE_ENVIRONMENT=Production
 
 COPY --from=build /app/publish .
 
+# The unprivileged user that comes with the .NET image.
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "VehicleTracker.WebApi.dll"]

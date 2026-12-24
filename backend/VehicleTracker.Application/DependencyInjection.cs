@@ -17,6 +17,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IValidator<VehicleHistoryRequest>, VehicleHistoryRequestValidator>();
         services.AddSingleton<IValidator<VehicleReferenceRequest>, VehicleReferenceRequestValidator>();
+        services.AddSingleton<IValidator<VehicleSearchRequest>, VehicleSearchRequestValidator>();
 
         services.AddSingleton<ISnapshotChangeDetector, SnapshotChangeDetector>();
         services.AddSingleton<IVehicleIngestionService, VehicleIngestionService>();
