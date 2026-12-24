@@ -2,7 +2,6 @@ using Google.Protobuf;
 using TransitRealtime;
 using VehicleTracker.Infrastructure.Entur;
 using VehicleTracker.Infrastructure.Options;
-using VehicleTracker.TestSupport;
 
 namespace VehicleTracker.Infrastructure.Tests;
 
@@ -13,11 +12,13 @@ public sealed class EnturVehicleFeedServiceTests
     [Fact]
     public async Task UsableRecords_AreMappedAndTheOthersAreCounted()
     {
-        var result = await FetchAsync(
+        var service = CreateService(TestFeeds.CreateClient(
             CreateEntity("ok", ObservedAt),
             CreateEntity("no-time", timestamp: 0),
             CreateEntity("bad-position", ObservedAt, latitude: 95),
-            new FeedEntity { Id = "no-position" });
+            new FeedEntity { Id = "no-position" }));
+
+        var result = await service.FetchLatestPositionsAsync();
 
         var record = Assert.Single(result.Records);
         Assert.Equal("ok", record.FeedEntityId);
@@ -34,27 +35,15 @@ public sealed class EnturVehicleFeedServiceTests
     [Fact]
     public async Task CorruptPayload_Throws()
     {
-        await Assert.ThrowsAsync<InvalidProtocolBufferException>(
-            () => CreateService("this is not protobuf"u8.ToArray()).FetchLatestPositionsAsync());
+        var service = CreateService(TestFeeds.CreateClient("this is not protobuf"u8.ToArray()));
+
+        await Assert.ThrowsAsync<InvalidProtocolBufferException>(() => service.FetchLatestPositionsAsync());
     }
 
-    private static Task<Application.Common.Models.VehicleFeedResult> FetchAsync(params FeedEntity[] entities)
-    {
-        var message = new FeedMessage { Header = new FeedHeader { GtfsRealtimeVersion = "2.0" } };
-        message.Entity.AddRange(entities);
-
-        return CreateService(message.ToByteArray()).FetchLatestPositionsAsync();
-    }
-
-    private static EnturVehicleFeedService CreateService(byte[] payload)
-    {
-        var handler = new StubHttpMessageHandler(_ => new ByteArrayContent(payload));
-
-        return new EnturVehicleFeedService(
-            new GtfsRealtimeClient(new HttpClient(handler), new FixedTimeProvider(TestVehicles.Now)),
-            Microsoft.Extensions.Options.Options.Create(
-                new EnturOptions { VehiclePositionsUrl = "https://example.test/vehicles" }));
-    }
+    private static EnturVehicleFeedService CreateService(IGtfsRealtimeClient client) => new(
+        client,
+        Microsoft.Extensions.Options.Options.Create(
+            new EnturOptions { VehiclePositionsUrl = "https://example.test/vehicles" }));
 
     private static FeedEntity CreateEntity(string id, ulong timestamp, float latitude = 59.9f) => new()
     {

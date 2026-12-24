@@ -72,6 +72,8 @@ public static class DependencyInjection
         services.AddSingleton<IVehiclePositionWriter, NpgsqlVehiclePositionWriter>();
         services.AddSingleton<IVehicleRetentionService, TimescaleRetentionService>();
         services.AddSingleton<IVehicleLiveStateStore, InMemoryVehicleLiveStateStore>();
+        services.AddSingleton<IServiceAlertStore, InMemoryServiceAlertStore>();
+        services.AddSingleton<ITripUpdateStore, InMemoryTripUpdateStore>();
         services.AddSingleton<ISystemMetricsService, SystemMetricsService>();
         services.AddScoped<IVehicleHistoryRepository, EfCoreVehicleHistoryRepository>();
 
@@ -93,6 +95,8 @@ public static class DependencyInjection
             .ConfigurePrimaryHttpMessageHandler(CreateEnturHandler);
 
         services.AddSingleton<IVehicleFeedService, EnturVehicleFeedService>();
+        services.AddSingleton<IServiceAlertFeedService, EnturServiceAlertFeedService>();
+        services.AddSingleton<ITripUpdateFeedService, EnturTripUpdateFeedService>();
         services.AddSingleton<ITransitReferenceProvider, EnturTransitReferenceProvider>();
 
         return services;
@@ -103,6 +107,8 @@ public static class DependencyInjection
         services.AddHostedService<DbWriterWorker>();
         services.AddHostedService<VehicleIngestionWorker>();
         services.AddHostedService<VehicleRetentionWorker>();
+        services.AddHostedService<ServiceAlertWorker>();
+        services.AddHostedService<TripUpdateWorker>();
 
         return services;
     }

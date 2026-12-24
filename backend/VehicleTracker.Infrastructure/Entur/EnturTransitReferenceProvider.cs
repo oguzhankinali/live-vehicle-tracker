@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Caching.Memory;
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.Application.Common.Models;
@@ -9,6 +10,8 @@ public sealed class EnturTransitReferenceProvider(
     IJourneyPlannerClient client,
     IMemoryCache cache) : ITransitReferenceProvider
 {
+    private const string DateFormat = "yyyy-MM-dd";
+
     private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(12);
 
     public Task<LineReferenceDto?> GetLineAsync(string lineId, CancellationToken cancellationToken = default) =>
@@ -53,6 +56,25 @@ public sealed class EnturTransitReferenceProvider(
                 Origin: first?.Quay?.Name,
                 Destination: first?.DestinationDisplay?.FrontText ?? last?.Quay?.Name);
         });
+
+    public Task<IReadOnlyList<PlannedCall>?> GetPlannedCallsAsync(
+        string tripId,
+        DateOnly serviceDate,
+        CancellationToken cancellationToken = default)
+    {
+        var date = serviceDate.ToString(DateFormat, CultureInfo.InvariantCulture);
+
+        return GetOrFetchAsync<IReadOnlyList<PlannedCall>>($"calls:{tripId}:{date}", async () =>
+        {
+            var data = await client.QueryAsync<EstimatedCallsData>(
+                JourneyPlannerQueries.PlannedCalls, new { id = tripId, date }, cancellationToken);
+
+            return data?.ServiceJourney?.EstimatedCalls?
+                .Where(call => call.Quay?.Id is not null)
+                .Select(call => new PlannedCall(call.Quay!.Id!, call.Quay.Name, call.AimedArrivalTime.UtcDateTime))
+                .ToList();
+        });
+    }
 
     /// <summary>Failed lookups are not cached, so a short Entur outage does not hide names for hours.</summary>
     private async Task<T?> GetOrFetchAsync<T>(string cacheKey, Func<Task<T?>> fetch) where T : class

@@ -5,4 +5,5 @@ public static class HubEvents
 {
     public const string ReceiveSnapshot = "ReceiveSnapshot";
     public const string ReceiveUpdates = "ReceiveUpdates";
+    public const string AlertsChanged = "AlertsChanged";
 }

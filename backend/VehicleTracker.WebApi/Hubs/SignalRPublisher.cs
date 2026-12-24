@@ -9,7 +9,7 @@ namespace VehicleTracker.WebApi.Hubs;
 public sealed class SignalRPublisher(
     IHubContext<VehicleHub> hubContext,
     IVehicleQueryService vehicles,
-    ILogger<SignalRPublisher> logger) : IVehiclePublisher, IHubClientRegistry
+    ILogger<SignalRPublisher> logger) : IVehiclePublisher, IServiceAlertPublisher, IHubClientRegistry
 {
     private readonly ConcurrentDictionary<string, ClientMessageQueue> _clients = new();
 
@@ -39,6 +39,8 @@ public sealed class SignalRPublisher(
         }
     }
 
+    public void PublishAlertsChanged() => Broadcast(new HubMessage(HubEvents.AlertsChanged));
+
     private void Broadcast(HubMessage message)
     {
         foreach (var queue in _clients.Values)
@@ -59,6 +61,7 @@ public sealed class SignalRPublisher(
                 {
                     logger.LogWarning("Client {ConnectionId} fell behind; sending a fresh snapshot.", connectionId);
                     await client.SendAsync(HubEvents.ReceiveSnapshot, vehicles.GetLatest());
+                    await client.SendAsync(HubEvents.AlertsChanged);
                 }
                 else
                 {

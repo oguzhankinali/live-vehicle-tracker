@@ -36,4 +36,15 @@ internal static class JourneyPlannerQueries
           }
         }
         """;
+
+    public const string PlannedCalls = """
+        query ($id: String!, $date: Date!) {
+          serviceJourney(id: $id) {
+            estimatedCalls(date: $date) {
+              aimedArrivalTime
+              quay { id name }
+            }
+          }
+        }
+        """;
 }

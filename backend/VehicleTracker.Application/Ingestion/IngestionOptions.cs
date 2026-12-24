@@ -6,6 +6,10 @@ public sealed class IngestionOptions
 
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(3);
 
+    public TimeSpan ServiceAlertInterval { get; set; } = TimeSpan.FromSeconds(30);
+
+    public TimeSpan TripUpdateInterval { get; set; } = TimeSpan.FromSeconds(30);
+
     public TimeSpan Retention { get; set; } = TimeSpan.FromHours(3);
 
     public TimeSpan CleanupInterval { get; set; } = TimeSpan.FromMinutes(1);
@@ -14,5 +18,6 @@ public sealed class IngestionOptions
     public TimeSpan ChunkInterval { get; set; } = TimeSpan.FromMinutes(5);
 
     public bool HasPositiveIntervals() =>
-        new[] { PollInterval, Retention, CleanupInterval, ChunkInterval }.All(interval => interval > TimeSpan.Zero);
+        new[] { PollInterval, ServiceAlertInterval, TripUpdateInterval, Retention, CleanupInterval, ChunkInterval }
+            .All(interval => interval > TimeSpan.Zero);
 }

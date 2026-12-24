@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using Microsoft.OpenApi;
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.WebApi.ExceptionHandling;
+using VehicleTracker.WebApi.HealthChecks;
 using VehicleTracker.WebApi.Hubs;
 using VehicleTracker.WebApi.Localization;
 using VehicleTracker.WebApi.Validation;
@@ -23,14 +25,24 @@ public static class WebApiExtensions
     {
         services.Configure<HostOptions>(options => options.ShutdownTimeout = ShutdownTimeout);
 
-        services.AddControllers(options => options.Filters.Add<RequestValidationFilter>());
+        services.AddControllers(options => options.Filters.Add<RequestValidationFilter>())
+            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.AddLocalization();
         services.AddProblemDetails();
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>
-            options.SwaggerDoc(ApiVersion, new OpenApiInfo { Title = ApiTitle, Version = ApiVersion }));
+        {
+            options.SwaggerDoc(ApiVersion, new OpenApiInfo { Title = ApiTitle, Version = ApiVersion });
+            options.SupportNonNullableReferenceTypes();
+            options.DescribeAllParametersInCamelCase();
+            // Without this a nullable enum loses its "nullable" flag.
+            options.UseAllOfToExtendReferenceSchemas();
+            options.SchemaFilter<RequireResponsePropertiesFilter>();
+        });
+
+        services.AddAppHealthChecks();
 
         services.AddCors(options => options.AddDefaultPolicy(policy => policy
             .WithOrigins(configuration.GetAllowedOrigins())
@@ -38,9 +50,11 @@ public static class WebApiExtensions
             .AllowAnyMethod()
             .AllowCredentials()));
 
-        services.AddSignalR(options => options.MaximumReceiveMessageSize = MaxHubMessageBytes);
+        services.AddSignalR(options => options.MaximumReceiveMessageSize = MaxHubMessageBytes)
+            .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.AddSingleton<SignalRPublisher>();
         services.AddSingleton<IVehiclePublisher>(provider => provider.GetRequiredService<SignalRPublisher>());
+        services.AddSingleton<IServiceAlertPublisher>(provider => provider.GetRequiredService<SignalRPublisher>());
         services.AddSingleton<IHubClientRegistry>(provider => provider.GetRequiredService<SignalRPublisher>());
 
         return services;
