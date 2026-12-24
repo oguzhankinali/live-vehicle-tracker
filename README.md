@@ -8,7 +8,7 @@ Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.
 - **Frontend:** Next.js 16, React 19, TypeScript, TanStack Query, Zustand, MapLibre, Tailwind CSS 4
 - **Test:** xUnit, NSubstitute, Testcontainers, Vitest, React Testing Library, MSW, Playwright
 
-![Uyarılar, seçili aracın haritadaki izi ve konum geçmişi](docs/screenshots/history-and-alerts.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-and-alerts-dark.png"><img src="docs/screenshots/history-and-alerts.png" alt="Uyarılar, seçili aracın haritadaki izi ve konum geçmişi"></picture>
 
 ## Özellikler
 
@@ -18,17 +18,18 @@ Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.
 - **Konum geçmişi:** 30 dakika, 1 saat veya 3 saat. Tablo sunucuda sayfalanır, iz haritada çizilir ve canlı konumlarla uzar.
 - **Hizmet uyarıları:** O an geçerli uyarılar, etkilediği hat ve durak adlarıyla listelenir ve aranır; seçili aracı ilgilendirenler araç panelinde de görünür.
 - **Sistem durumu:** Son başarılı okuma, yazılan kayıt, başarısız okuma, bağlı istemci ve çalışma süresi.
+- **Koyu ve aydınlık mod:** İlk açılışta sistem ayarı kullanılır, üst çubuktan değiştirilir ve seçim hatırlanır. Bu sayfadaki görseller de GitHub temanıza göre değişir.
 - **Türkçe / İngilizce** arayüz ve 375 px genişliğe kadar mobil düzen.
 
 | Gecikme ve sıradaki duraklar | Mobil (375 px) |
 |---|---|
-| ![Araç ayrıntıları ve gecikme](docs/screenshots/vehicle-details.png) | <img src="docs/screenshots/mobile.png" alt="Mobil görünümde araç ayrıntıları" width="260" /> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/vehicle-details-dark.png"><img src="docs/screenshots/vehicle-details.png" alt="Araç ayrıntıları ve gecikme"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mobile-dark.png"><img src="docs/screenshots/mobile.png" alt="Mobil görünümde araç ayrıntıları" width="260"></picture> |
 
 <details>
 <summary>Diğer ekranlar</summary>
 
-![Canlı harita](docs/screenshots/live-map.png)
-![Sistem durumu](docs/screenshots/system-status.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/live-map-dark.png"><img src="docs/screenshots/live-map.png" alt="Canlı harita"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/system-status-dark.png"><img src="docs/screenshots/system-status.png" alt="Sistem durumu"></picture>
 
 </details>
 
@@ -100,6 +101,7 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 - **İstekler sınırlıdır.** Her istemci adresi dakikada en fazla 300 istek yapabilir, arama terimi en fazla 100 karakterdir. Sınırsız uzunlukta bir arama sunucuyu bir saniyeden fazla meşgul edebiliyordu.
 - **Aynı uyarılar birleştirilir.** Kaynak aynı metni her hat için ayrı ayrı yayınlayabiliyor.
 - **Kimlik yerine ad gösterilir.** Canlı akışta hat yalnızca `ATB:Line:2_13` gibi bir kimliktir. Numarası, adı ve işletmesi Entur'un Journey Planner servisinden tek sorguda alınıp 12 saat saklanır. Yalnızca sefer kimliği taşıyan uyarıların hattı da böyle bulunur. Servis kapalıysa harita çalışmaya devam eder, hat "bilgisi yok" olarak görünür.
+- **Koyu harita için ayrı bir sağlayıcı yoktur.** OpenStreetMap yalnızca açık renkli karo yayınlar; koyu modda MapLibre aynı karoların parlaklığını tersine çevirir.
 - **Eski konum belli edilir.** [GTFS-Realtime önerilerine](https://gtfs.org/documentation/realtime/realtime-best-practices/) göre konum 90 saniyeden eski olmamalıdır; daha eskiyse araç panelinde uyarı çıkar.
 
 ## API
@@ -124,8 +126,8 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 | `Infrastructure.Tests` | 37 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
 | `WebApi.Tests` | 29 | Controller, SignalR yayını, mimari kurallar |
 | `IntegrationTests` | 16 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
-| Vitest | 97 | Saf fonksiyonlar, MSW ile bileşenler |
-| Playwright | 6 senaryo | Masaüstü ve 375 px; backend taklit edilir |
+| Vitest | 101 | Saf fonksiyonlar, MSW ile bileşenler |
+| Playwright | 7 senaryo | Masaüstü ve 375 px; backend taklit edilir |
 
 ```bash
 dotnet test backend/VehicleTracker.slnx
