@@ -7,6 +7,7 @@ import { useState } from 'react';
 import Map, { AttributionControl, NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
 import { INITIAL_VIEW, MAP_STYLE } from '../config/mapStyle';
 import type { MapPosition, MapVehicle, VehicleProperties } from '../lib/geoJson';
+import { revealPoint } from '../lib/revealPoint';
 import { MapFocus } from './MapFocus';
 import { SelectedVehicleLayer } from './SelectedVehicleLayer';
 import { TrailLayer, type MapTrail } from './TrailLayer';
@@ -41,6 +42,7 @@ export function LiveMap({ vehicles, selectedPosition, trail, focus, onSelect }: 
 
     if (vehicle) {
       onSelect(vehicle.vehicleId);
+      revealPoint(event);
     }
   };
 

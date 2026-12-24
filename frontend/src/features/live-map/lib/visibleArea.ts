@@ -7,7 +7,7 @@ const MIN_WIDTH_FOR_SIDE_PANEL = 640;
 const BOTTOM_PANEL_SHARE = 0.55;
 
 /** The part of the map that stays visible while the vehicle panel is open. */
-export function getVisibleAreaPadding(container: HTMLElement): PaddingOptions {
+export function getVisibleAreaPadding(container: HTMLElement): Required<PaddingOptions> {
   const { clientWidth, clientHeight } = container;
   const padding = { top: EDGE_PADDING, bottom: EDGE_PADDING, left: EDGE_PADDING, right: EDGE_PADDING };
 
