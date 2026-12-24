@@ -18,6 +18,9 @@ public static class DependencyInjection
 {
     private const string ConnectionStringName = "DefaultConnection";
 
+    // Lookups of unknown identifiers are cached too, so a client could otherwise fill the memory.
+    private const int MaxCachedReferences = 50_000;
+
     private static readonly TimeSpan PooledConnectionLifetime = TimeSpan.FromMinutes(2);
 
     public static IServiceCollection AddInfrastructureServices(
@@ -87,7 +90,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddEnturClients(this IServiceCollection services)
     {
-        services.AddMemoryCache();
+        services.AddMemoryCache(options => options.SizeLimit = MaxCachedReferences);
 
         services.AddHttpClient<IGtfsRealtimeClient, GtfsRealtimeClient>(ConfigureEnturClient)
             .ConfigurePrimaryHttpMessageHandler(CreateEnturHandler);

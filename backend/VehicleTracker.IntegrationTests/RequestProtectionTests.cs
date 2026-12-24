@@ -28,4 +28,13 @@ public sealed class RequestProtectionTests(TrackerApiFactory api)
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
     }
+
+    [Fact]
+    public async Task InvalidRequestLimit_StopsTheApplicationAtStartup()
+    {
+        await using var invalidApi = api.WithWebHostBuilder(builder =>
+            builder.UseSetting("RateLimiting:RequestsPerMinute", "0"));
+
+        Assert.Throws<InvalidOperationException>(() => invalidApi.CreateClient());
+    }
 }

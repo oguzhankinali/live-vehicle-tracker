@@ -94,6 +94,11 @@ public static class WebApiExtensions
     {
         var requestsPerMinute = configuration.GetValue<int>(RequestLimitKey);
 
+        if (requestsPerMinute <= 0)
+        {
+            throw new InvalidOperationException($"{RequestLimitKey} must be greater than zero.");
+        }
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

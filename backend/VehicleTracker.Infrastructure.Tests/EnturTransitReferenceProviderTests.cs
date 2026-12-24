@@ -36,7 +36,7 @@ public sealed class EnturTransitReferenceProviderTests
                 new EnturOptions { JourneyPlannerUrl = "https://example.test/graphql" }),
             NullLogger<JourneyPlannerClient>.Instance);
 
-        _provider = new EnturTransitReferenceProvider(client, new MemoryCache(new MemoryCacheOptions()));
+        _provider = new EnturTransitReferenceProvider(client, new MemoryCache(new MemoryCacheOptions { SizeLimit = 100 }));
     }
 
     [Fact]

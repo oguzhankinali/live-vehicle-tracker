@@ -13,7 +13,11 @@ public sealed class EnturTransitReferenceProvider(
     private const string DateFormat = "yyyy-MM-dd";
     private const string StopPlaceMarker = ":StopPlace:";
 
-    private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(12);
+    private static readonly MemoryCacheEntryOptions CacheOptions = new()
+    {
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(12),
+        Size = 1
+    };
 
     public Task<IReadOnlyDictionary<string, LineDto>?> GetLinesAsync(CancellationToken cancellationToken = default) =>
         GetOrFetchAsync<IReadOnlyDictionary<string, LineDto>>("lines", async () =>
@@ -124,7 +128,7 @@ public sealed class EnturTransitReferenceProvider(
             // Unknown identifiers are remembered as well, otherwise every request would ask for them again.
             foreach (var id in missingIds)
             {
-                cache.Set(CreateKey(id), fetched.GetValueOrDefault(id), CacheDuration);
+                cache.Set(CreateKey(id), fetched.GetValueOrDefault(id), CacheOptions);
             }
         }
 
@@ -153,7 +157,7 @@ public sealed class EnturTransitReferenceProvider(
 
         if (value is not null)
         {
-            cache.Set(cacheKey, value, CacheDuration);
+            cache.Set(cacheKey, value, CacheOptions);
         }
 
         return value;
