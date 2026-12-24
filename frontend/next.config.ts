@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The Docker image only copies the standalone server.
   output: 'standalone',
+  // Otherwise "next dev" writes an AGENTS.md into the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default withNextIntl(nextConfig);
