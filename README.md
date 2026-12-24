@@ -13,24 +13,22 @@ Veri kaynağı [Entur'un GTFS-Realtime akışlarıdır](https://developer.entur.
 ## Özellikler
 
 - **Canlı harita:** Konumlar SignalR ile gelir. Bağlantı durumu üst çubukta görünür, kopan bağlantı kendiliğinden yeniden kurulur ve tam listeyle eşitlenir.
-- **Arama ve filtre:** Araç numarası, etiket veya hatla arama. Filtre URL'de tutulur, bağlantı paylaşıldığında korunur.
-- **Araç ayrıntıları:** Hat, operatör, sefer, durak, doluluk, gecikme ve sıradaki en fazla beş durağın tahmini varış saati.
+- **Arama ve filtre:** Hat numarası, güzergâh, işletme veya araç numarası tek kutudan aranır ("AtB 13" gibi; "bodo" yazınca "Bodø" bulunur). Araç türü ve hat da seçilebilir. Filtre URL'de tutulur, bağlantı paylaşıldığında korunur.
+- **Araç ayrıntıları:** Hat, işletme, sefer, durak, doluluk, gecikme ve sıradaki en fazla beş durağın tahmini varış saati. Yayınlanmayan bilgi boş satır olarak gösterilmez.
 - **Konum geçmişi:** 30 dakika, 1 saat veya 3 saat. Tablo sunucuda sayfalanır, iz haritada çizilir ve canlı konumlarla uzar.
-- **Hizmet uyarıları:** O an geçerli uyarılar listelenir ve aranır; seçili aracı ilgilendirenler araç panelinde de görünür.
+- **Hizmet uyarıları:** O an geçerli uyarılar, etkilediği hat ve durak adlarıyla listelenir ve aranır; seçili aracı ilgilendirenler araç panelinde de görünür.
 - **Sistem durumu:** Son başarılı okuma, yazılan kayıt, başarısız okuma, bağlı istemci ve çalışma süresi.
 - **Türkçe / İngilizce** arayüz ve 375 px genişliğe kadar mobil düzen.
 
 | Gecikme ve sıradaki duraklar | Mobil (375 px) |
 |---|---|
-| ![Araç ayrıntıları ve gecikme](docs/screenshots/vehicle-details.png) | <img src="docs/screenshots/mobile.png" alt="Mobil görünümde konum geçmişi" width="260" /> |
+| ![Araç ayrıntıları ve gecikme](docs/screenshots/vehicle-details.png) | <img src="docs/screenshots/mobile.png" alt="Mobil görünümde araç ayrıntıları" width="260" /> |
 
 <details>
 <summary>Diğer ekranlar</summary>
 
 ![Canlı harita](docs/screenshots/live-map.png)
 ![Sistem durumu](docs/screenshots/system-status.png)
-
-Ekran görüntüleri 24 Aralık 2026'da Norveç saatiyle 03.00 civarında alındı; bu yüzden az araç görünüyor.
 
 </details>
 
@@ -100,14 +98,17 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 - **Yavaş istemci diğerlerini bekletmez.** Her SignalR istemcisinin kendi kuyruğu vardır; geride kalan istemciye birikmiş güncellemeler yerine güncel liste gönderilir.
 - **Varış saati tahmini = tarifedeki saat + yayınlanan gecikme.** Entur sefer güncellemelerinde yalnızca gecikme bulunur. Sefer, numarasının yanında hizmet günüyle de eşleştirilir; yoksa gece yarısını geçen bir sefer ertesi günün gecikmesini gösterebilir.
 - **Aynı uyarılar birleştirilir.** Kaynak aynı metni her hat için ayrı ayrı yayınlayabiliyor.
+- **Kimlik yerine ad gösterilir.** Canlı akışta hat yalnızca `ATB:Line:2_13` gibi bir kimliktir. Numarası, adı ve işletmesi Entur'un Journey Planner servisinden tek sorguda alınıp 12 saat saklanır. Yalnızca sefer kimliği taşıyan uyarıların hattı da böyle bulunur. Servis kapalıysa harita çalışmaya devam eder, hat "bilgisi yok" olarak görünür.
+- **Eski konum belli edilir.** [GTFS-Realtime önerilerine](https://gtfs.org/documentation/realtime/realtime-best-practices/) göre konum 90 saniyeden eski olmamalıdır; daha eskiyse araç panelinde uyarı çıkar.
 
 ## API
 
 | Yöntem | Uç nokta |
 |---|---|
-| `GET` | `/api/vehicles/latest?route=&search=` |
+| `GET` | `/api/vehicles/latest?route=&search=` (`route`: hat kimliği veya numarası) |
 | `GET` | `/api/vehicles/{vehicleId}/history?from=&to=&page=&pageSize=` |
-| `GET` | `/api/vehicles/reference?routeId=&stopId=&tripId=` |
+| `GET` | `/api/vehicles/reference?stopId=&tripId=` |
+| `GET` | `/api/lines` |
 | `GET` | `/api/trips/{tripId}/progress?serviceDate=` |
 | `GET` | `/api/alerts` |
 | `GET` | `/api/system/status` |
@@ -118,12 +119,12 @@ Bağımlılık yönü `app → features → shared` şeklindedir. Özellikler bi
 
 | Proje | Sayı | Kapsam |
 |---|---:|---|
-| `Application.Tests` | 61 | İş kuralları |
-| `Infrastructure.Tests` | 27 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
+| `Application.Tests` | 71 | İş kuralları |
+| `Infrastructure.Tests` | 38 | Entur verisinin okunması, kuyruk ve arka plan servisleri |
 | `WebApi.Tests` | 27 | Controller, SignalR yayını, mimari kurallar |
-| `IntegrationTests` | 11 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
-| Vitest | 54 | Saf fonksiyonlar, MSW ile bileşenler |
-| Playwright | 4 senaryo | Masaüstü ve 375 px; backend taklit edilir |
+| `IntegrationTests` | 12 | Gerçek TimescaleDB ile API ve SignalR (Docker gerekir) |
+| Vitest | 86 | Saf fonksiyonlar, MSW ile bileşenler |
+| Playwright | 5 senaryo | Masaüstü ve 375 px; backend taklit edilir |
 
 ```bash
 dotnet test backend/VehicleTracker.slnx
@@ -153,7 +154,7 @@ Yerel Docker ortamında alınmış tekil ölçümlerdir, performans garantisi de
 | Kaynaktaki gözlemden backend'e gecikme, p95 | 18,05 sn |
 
 - Sabah yoğunluğu ölçülmedi; saatlik hacim o saatlerde daha yüksek olabilir.
-- Aynı ölçümde kayıtların %83,32'sinde hız bilgisi yoktu. Arayüz bu değeri tahmin etmez, bilinmediğini gösterir.
+- Aynı ölçümde kayıtların %83,32'sinde hız bilgisi yoktu. Arayüz bu değeri tahmin etmez, bilinmiyorsa göstermez.
 - Dört saatlik ayrı bir çalışmada (14 Kasım) tablo boyutu üç saatlik saklama süresi dolunca yaklaşık 483 MB'ta sabitlendi:
 
 ![Tablo boyutunun zamana göre değişimi](docs/screenshots/hypertable-boyutu.png)
@@ -179,7 +180,8 @@ Kaynağın kendi davranışı (güncelleme sıklığı, eksik alanlar, yinelenen
 - Güncel durum tek bir backend örneğinin belleğindedir. Birden fazla örnek için ortak bir depo ve SignalR backplane gerekir.
 - Kimlik doğrulama yoktur: veri herkese açıktır ve uygulamada kullanıcı kavramı bulunmaz. İnternete açılacaksa en azından istek sınırlaması ve HTTPS eklenmelidir.
 - Her istemci bütün araçları alır; hatta göre SignalR aboneliği yoktur.
-- Durak ve hat adları statik GTFS paketinden değil, ihtiyaç oldukça Journey Planner'dan alınıp önbelleğe konur.
+- Oslo'nun işletmesi Ruter bu akışta araç konumu yayınlamıyor (Aralık 2026). Harita bu yüzden bütün ülkeyi gösteren bir görünümle açılır.
+- Araç türü filtresi yalnızca arayüzdedir, API'de karşılığı yoktur.
 - Uyarı metinleri kaynaktaki dilde gösterilir (çoğunlukla Norveççe), çevrilmez.
 
 ## Geliştirme notu
