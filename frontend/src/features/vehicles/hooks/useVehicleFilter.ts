@@ -1,23 +1,25 @@
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
-import type { VehicleFilter } from '../lib/matchesFilter';
+import { useState } from 'react';
+import { toTransportMode } from '@/shared/transit';
+import { type VehicleFilter } from '../lib/matchesFilter';
 
-const SEARCH_PARAM = 'search';
-const ROUTE_PARAM = 'route';
-
-/** The filter lives only in the URL, so a filtered view can be shared or reloaded. */
+/** Starts from the URL and writes every change back, so a filtered view can be shared or reloaded. */
 export function useVehicleFilter() {
   const params = useSearchParams();
-  const search = params.get(SEARCH_PARAM) ?? '';
-  const route = params.get(ROUTE_PARAM) ?? '';
-  const filter = useMemo<VehicleFilter>(() => ({ search, route }), [search, route]);
+  const [filter, setFilter] = useState<VehicleFilter>(() => ({
+    search: params.get('search') ?? '',
+    route: params.get('route') ?? '',
+    mode: toTransportMode(params.get('mode')),
+  }));
 
-  const updateFilter = (changes: Partial<VehicleFilter>) => {
-    // Read from the address bar: the hook value lags behind while the user types quickly.
+  const changeFilter = (changes: Partial<VehicleFilter>) => {
+    const next = { ...filter, ...changes };
+    setFilter(next);
+
     const url = new URL(window.location.href);
 
-    for (const [name, value] of Object.entries(changes)) {
-      if (value.trim()) {
+    for (const [name, value] of Object.entries(next)) {
+      if (value?.trim()) {
         url.searchParams.set(name, value.trim());
       } else {
         url.searchParams.delete(name);
@@ -27,5 +29,5 @@ export function useVehicleFilter() {
     window.history.replaceState(null, '', url);
   };
 
-  return { filter, updateFilter };
+  return { filter, changeFilter };
 }

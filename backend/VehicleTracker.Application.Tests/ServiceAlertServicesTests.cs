@@ -13,9 +13,10 @@ public sealed class ServiceAlertServicesTests
     private static readonly DateTime Now = TestVehicles.Now;
 
     private readonly IServiceAlertStore _store = Substitute.For<IServiceAlertStore>();
+    private readonly ITransitReferenceProvider _references = Substitute.For<ITransitReferenceProvider>();
 
     [Fact]
-    public void OnlyAlertsActiveNow_AreReturnedNewestFirst()
+    public async Task OnlyAlertsActiveNow_AreReturnedNewestFirst()
     {
         _store.GetAll().Returns(
         [
@@ -27,14 +28,14 @@ public sealed class ServiceAlertServicesTests
             Alert("planned", new AlertPeriod(Now.AddHours(1), null))
         ]);
 
-        var result = new ServiceAlertQueryService(_store, new FixedTimeProvider(Now)).GetActive();
+        var result = await CreateQueryService().GetActiveAsync();
 
         Assert.Equal(["new", "old", "always"], result.Select(alert => alert.Id));
         Assert.Equal(Now.AddHours(1), result[0].EndsAtUtc);
     }
 
     [Fact]
-    public void SameMessageForSeveralLines_IsReturnedOnce()
+    public async Task SameMessageForSeveralLines_IsReturnedOnce()
     {
         var lineA = new AlertInformedEntity("line:a", null, null);
         var lineB = new AlertInformedEntity("line:b", null, null);
@@ -45,10 +46,47 @@ public sealed class ServiceAlertServicesTests
             Alert("other")
         ]);
 
-        var result = new ServiceAlertQueryService(_store, new FixedTimeProvider(Now)).GetActive();
+        var result = await CreateQueryService().GetActiveAsync();
 
         Assert.Equal(["part-1", "other"], result.Select(alert => alert.Id));
         Assert.Equal(["line:a", "line:b"], result[0].InformedEntities.Select(entity => entity.RouteId));
+    }
+
+    [Fact]
+    public async Task Stops_AreNamedWhenTheNameIsKnown()
+    {
+        _store.GetAll().Returns(
+        [
+            Alert("closed") with
+            {
+                InformedEntities = [new(null, "stop:1", null), new(null, "stop:2", null), new("line:a", null, null)]
+            }
+        ]);
+        _references.GetStopNamesAsync(
+                Arg.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "stop:1", "stop:2" })),
+                Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, string> { ["stop:1"] = "Moa" });
+
+        var alert = Assert.Single(await CreateQueryService().GetActiveAsync());
+
+        Assert.Equal(["Moa", null, null], alert.InformedEntities.Select(entity => entity.StopName));
+    }
+
+    [Fact]
+    public async Task AlertsThatOnlyNameATrip_GetTheLineOfTheTrip()
+    {
+        _store.GetAll().Returns(
+        [
+            Alert("late") with { InformedEntities = [new(null, null, "trip:1"), new("line:a", null, "trip:2")] }
+        ]);
+        _references.GetTripLineIdsAsync(
+                Arg.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "trip:1" })),
+                Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, string> { ["trip:1"] = "line:b" });
+
+        var alert = Assert.Single(await CreateQueryService().GetActiveAsync());
+
+        Assert.Equal(["line:b", "line:a"], alert.InformedEntities.Select(entity => entity.RouteId));
     }
 
     [Theory]
@@ -67,6 +105,9 @@ public sealed class ServiceAlertServicesTests
 
         publisher.Received(expectedNotifications).PublishAlertsChanged();
     }
+
+    private ServiceAlertQueryService CreateQueryService() =>
+        new(_store, _references, new FixedTimeProvider(Now));
 
     private static ServiceAlert Alert(string id, params AlertPeriod[] periods) =>
         new(id, periods, [], [new AlertText($"Header of {id}", null)], [], null);

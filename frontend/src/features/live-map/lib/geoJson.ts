@@ -7,11 +7,11 @@ export interface MapPosition {
 
 export interface MapVehicle extends MapPosition {
   vehicleId: string;
+  /** Shown while the pointer is over the vehicle. */
+  title: string;
 }
 
-export interface VehicleProperties {
-  vehicleId: string;
-}
+export type VehicleProperties = Pick<MapVehicle, 'vehicleId' | 'title'>;
 
 const toCoordinates = ({ longitude, latitude }: MapPosition) => [longitude, latitude];
 
@@ -31,5 +31,5 @@ export const toVehicleCollection = (
   vehicles: readonly MapVehicle[],
 ): FeatureCollection<Point, VehicleProperties> => ({
   type: 'FeatureCollection',
-  features: vehicles.map((vehicle) => toPoint(vehicle, { vehicleId: vehicle.vehicleId })),
+  features: vehicles.map((vehicle) => toPoint(vehicle, { vehicleId: vehicle.vehicleId, title: vehicle.title })),
 });

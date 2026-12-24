@@ -4,5 +4,5 @@ namespace VehicleTracker.Application.Common.Interfaces;
 
 public interface IServiceAlertQueryService
 {
-    IReadOnlyList<ServiceAlertDto> GetActive();
+    Task<IReadOnlyList<ServiceAlertDto>> GetActiveAsync(CancellationToken cancellationToken = default);
 }

@@ -35,7 +35,7 @@ export const vehicleReferenceQuery = (ids: ReferenceIds) =>
   queryOptions({
     queryKey: vehicleKeys.reference(ids),
     queryFn: ({ signal }) => fetchVehicleReference(ids, signal),
-    enabled: Boolean(ids.routeId || ids.stopId || ids.tripId),
+    enabled: Boolean(ids.stopId || ids.tripId),
     staleTime: REFERENCE_STALE_TIME_MS,
     placeholderData: keepPreviousData,
   });

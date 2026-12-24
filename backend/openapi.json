@@ -43,6 +43,64 @@
         }
       }
     },
+    "/api/lines": {
+      "get": {
+        "tags": [
+          "Lines"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LineDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LineDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LineDto"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/system/status": {
       "get": {
         "tags": [
@@ -311,13 +369,6 @@
         ],
         "parameters": [
           {
-            "name": "routeId",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "stopId",
             "in": "query",
             "schema": {
@@ -383,6 +434,7 @@
         "required": [
           "routeId",
           "stopId",
+          "stopName",
           "tripId"
         ],
         "type": "object",
@@ -392,6 +444,10 @@
             "nullable": true
           },
           "stopId": {
+            "type": "string",
+            "nullable": true
+          },
+          "stopName": {
             "type": "string",
             "nullable": true
           },
@@ -419,13 +475,14 @@
         },
         "additionalProperties": false
       },
-      "LineReferenceDto": {
+      "LineDto": {
         "required": [
           "id",
           "publicCode",
           "name",
           "transportMode",
-          "operatorName"
+          "authority",
+          "operator"
         ],
         "type": "object",
         "properties": {
@@ -444,7 +501,11 @@
             "type": "string",
             "nullable": true
           },
-          "operatorName": {
+          "authority": {
+            "type": "string",
+            "nullable": true
+          },
+          "operator": {
             "type": "string",
             "nullable": true
           }
@@ -536,27 +597,6 @@
             "nullable": true
           },
           "url": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "StopReferenceDto": {
-        "required": [
-          "id",
-          "name",
-          "stopPlaceName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "stopPlaceName": {
             "type": "string",
             "nullable": true
           }
@@ -882,26 +922,13 @@
       },
       "VehicleReferenceDto": {
         "required": [
-          "line",
-          "stop",
+          "stopName",
           "trip"
         ],
         "type": "object",
         "properties": {
-          "line": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LineReferenceDto"
-              }
-            ],
-            "nullable": true
-          },
-          "stop": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StopReferenceDto"
-              }
-            ],
+          "stopName": {
+            "type": "string",
             "nullable": true
           },
           "trip": {
@@ -928,6 +955,9 @@
   "tags": [
     {
       "name": "Alerts"
+    },
+    {
+      "name": "Lines"
     },
     {
       "name": "System"

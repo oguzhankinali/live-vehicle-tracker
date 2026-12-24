@@ -1,14 +1,33 @@
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.Application.Common.Models;
+using VehicleTracker.Domain.Entities;
 
 namespace VehicleTracker.Application.Vehicles;
 
-public sealed class VehicleQueryService(IVehicleLiveStateStore liveStore) : IVehicleQueryService
+public sealed class VehicleQueryService(
+    IVehicleLiveStateStore liveStore,
+    ITransitReferenceProvider references) : IVehicleQueryService
 {
-    public IReadOnlyList<VehiclePositionDto> GetLatest(string? route = null, string? search = null)
+    public IReadOnlyList<VehiclePositionDto> GetLatest() =>
+        liveStore.GetAllLatest().Select(VehiclePositionDto.From).ToList();
+
+    public async Task<IReadOnlyList<VehiclePositionDto>> SearchAsync(
+        string? route,
+        string? search,
+        CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(route) && string.IsNullOrWhiteSpace(search))
+        {
+            return GetLatest();
+        }
+
+        var lines = await references.GetLinesAsync(cancellationToken);
+
+        LineDto? FindLine(VehiclePositionRecord vehicle) =>
+            vehicle.RouteId is { } routeId ? lines?.GetValueOrDefault(routeId) : null;
+
         return liveStore.GetAllLatest()
-            .Where(vehicle => VehicleFilter.Matches(vehicle, route, search))
+            .Where(vehicle => VehicleFilter.Matches(vehicle, FindLine(vehicle), route, search))
             .Select(VehiclePositionDto.From)
             .ToList();
     }

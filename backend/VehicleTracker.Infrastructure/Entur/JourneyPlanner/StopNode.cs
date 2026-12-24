@@ -1,3 +1,3 @@
 namespace VehicleTracker.Infrastructure.Entur.JourneyPlanner;
 
-internal sealed record LineData(LineNode? Line);
+internal sealed record StopNode(string? Id, string? Name);

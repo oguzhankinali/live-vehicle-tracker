@@ -27,6 +27,7 @@ public static class WebApiExtensions
 
         services.AddControllers(options => options.Filters.Add<RequestValidationFilter>())
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        services.AddResponseCompression();
         services.AddLocalization();
         services.AddProblemDetails();
         services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -69,6 +70,7 @@ public static class WebApiExtensions
             .AddSupportedUICultures(SupportedCultures.All));
 
         app.UseExceptionHandler();
+        app.UseResponseCompression();
         app.UseCors();
         app.UseWebSockets(CreateWebSocketOptions(app.Configuration));
 

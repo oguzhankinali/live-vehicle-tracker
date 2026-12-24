@@ -1,10 +1,10 @@
 import { Layer, Source } from 'react-map-gl/maplibre';
 import { readColorToken } from '../lib/colorTokens';
-import { toPoint, type MapVehicle } from '../lib/geoJson';
+import { toPoint, type MapPosition } from '../lib/geoJson';
 
-export function SelectedVehicleLayer({ vehicle }: { vehicle: MapVehicle }) {
+export function SelectedVehicleLayer({ position }: { position: MapPosition }) {
   return (
-    <Source id="selected-vehicle" type="geojson" data={toPoint(vehicle, {})}>
+    <Source id="selected-vehicle" type="geojson" data={toPoint(position, {})}>
       <Layer
         id="selected-vehicle"
         type="circle"

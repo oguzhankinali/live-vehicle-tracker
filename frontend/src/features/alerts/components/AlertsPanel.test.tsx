@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { expect, test, vi } from 'vitest';
 import type { ServiceAlert } from '@/shared/api/types';
 import { HUB_EVENTS } from '@/shared/realtime';
-import { createAlert } from '@/test/fixtures';
+import { createAlert, createLine } from '@/test/fixtures';
 import { emitHubEvent } from '@/test/hubMock';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { server } from '@/test/server';
@@ -51,6 +51,25 @@ test('does not repeat a description that equals the header', async () => {
   renderWithProviders(<AlertsPanel />);
 
   expect(await screen.findAllByText('Stop closed')).toHaveLength(1);
+});
+
+test('alerts with the same title are told apart by their lines and stops', async () => {
+  const line = createLine({ id: 'ATB:Line:2_13', publicCode: '13', authority: 'AtB' });
+  const entity = { routeId: line.id, stopId: 'NSR:Quay:1', stopName: 'Moa', tripId: null };
+  server.use(http.get('*/api/lines', () => HttpResponse.json([line])));
+  respondWith([createAlert({ informedEntities: [entity, { ...entity, stopId: 'NSR:Quay:2' }] })]);
+  renderWithProviders(<AlertsPanel />);
+
+  expect(await screen.findByText('AtB 13 · Moa')).toBeTruthy();
+});
+
+test('a placeholder title is replaced by the description', async () => {
+  respondWith([
+    createAlert({ header: [{ text: 'N/A', language: null }], description: [{ text: 'Lift closed', language: 'en' }] }),
+  ]);
+  renderWithProviders(<AlertsPanel />);
+
+  expect(await screen.findAllByText('Lift closed')).toHaveLength(1);
 });
 
 test('reloads when the hub reports a change', async () => {

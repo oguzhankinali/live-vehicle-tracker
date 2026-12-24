@@ -1,22 +1,31 @@
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import type { ServiceAlert } from '@/shared/api/types';
+import type { AlertText, ServiceAlert } from '@/shared/api/types';
+import { useLines } from '@/shared/transit';
+import { describeAffected } from '../lib/describeAffected';
 import { pickTranslation } from '../lib/pickTranslation';
-import { AffectedIds } from './AffectedIds';
+import { AffectedLines } from './AffectedLines';
+import { AffectedStops } from './AffectedStops';
 
-const getUniqueIds = (ids: (string | null)[]) => [...new Set(ids.filter((id) => id !== null))];
+/** Some operators fill an empty header with this placeholder. */
+const isMeaningful = ({ text }: AlertText) => text.trim().toUpperCase() !== 'N/A';
 
 const isWebLink = (url: string | null): url is string => url !== null && /^https?:\/\//.test(url);
 
 export function AlertItem({ alert }: { alert: ServiceAlert }) {
   const t = useTranslations('alerts');
   const locale = useLocale();
-  const header = pickTranslation(alert.header, locale);
+  const lines = useLines();
   const description = pickTranslation(alert.description, locale);
+  const header = pickTranslation(alert.header.filter(isMeaningful), locale) ?? description;
+  const affected = describeAffected(alert, lines);
 
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer font-medium wrap-anywhere" lang={header?.language ?? undefined}>
-        {header?.text ?? t('untitled')}
+      <summary className="cursor-pointer">
+        <span className="font-medium wrap-anywhere" lang={header?.language ?? undefined}>
+          {header?.text ?? t('untitled')}
+        </span>
+        {affected && <span className="block truncate text-xs text-muted">{affected}</span>}
       </summary>
       <div className="mt-2 space-y-2">
         {description && description.text !== header?.text && (
@@ -25,8 +34,8 @@ export function AlertItem({ alert }: { alert: ServiceAlert }) {
           </p>
         )}
         <AlertPeriod start={alert.startsAtUtc} end={alert.endsAtUtc} />
-        <AffectedIds label={t('lines')} ids={getUniqueIds(alert.informedEntities.map(({ routeId }) => routeId))} />
-        <AffectedIds label={t('stops')} ids={getUniqueIds(alert.informedEntities.map(({ stopId }) => stopId))} />
+        <AffectedLines routeIds={alert.informedEntities.map(({ routeId }) => routeId)} />
+        <AffectedStops stopNames={alert.informedEntities.map(({ stopName }) => stopName)} />
         {isWebLink(alert.url) && (
           <a href={alert.url} target="_blank" rel="noreferrer" className="text-primary underline">
             {t('link')}

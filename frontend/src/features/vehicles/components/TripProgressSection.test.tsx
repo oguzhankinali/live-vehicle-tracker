@@ -29,6 +29,14 @@ test('shows the delay and the estimated arrival in Norwegian time', async () => 
             delaySeconds: 180,
             isSkipped: false,
           },
+          {
+            stopId: 'NSR:Quay:2',
+            stopName: 'Stortinget',
+            plannedArrivalUtc: '2026-12-24T12:05:00Z',
+            estimatedArrivalUtc: '2026-12-24T12:04:40Z',
+            delaySeconds: -20,
+            isSkipped: false,
+          },
         ],
       });
     }),
@@ -39,6 +47,8 @@ test('shows the delay and the estimated arrival in Norwegian time', async () => 
   expect(screen.getByText('3 min late')).toBeTruthy();
   expect(screen.getByText('13:00').tagName).toBe('S');
   expect(screen.getByText('13:03')).toBeTruthy();
+  expect(screen.getByText('13:04').tagName).toBe('TIME');
+  expect(screen.queryByText('13:05')).toBeNull();
   expect(requestedDate).toBe('2026-12-23');
 });
 

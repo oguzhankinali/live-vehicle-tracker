@@ -10,15 +10,8 @@ public sealed class VehicleReferenceRequestValidator : AbstractValidator<Vehicle
     public VehicleReferenceRequestValidator()
     {
         RuleFor(request => request)
-            .Must(request => !string.IsNullOrWhiteSpace(request.RouteId)
-                || !string.IsNullOrWhiteSpace(request.StopId)
-                || !string.IsNullOrWhiteSpace(request.TripId))
+            .Must(request => !string.IsNullOrWhiteSpace(request.StopId) || !string.IsNullOrWhiteSpace(request.TripId))
             .WithErrorCode(ValidationErrorCodes.ReferenceIdRequired);
-
-        RuleFor(request => request.RouteId)
-            .Must(id => IsValid(id!, id!.Contains(TransitIdentifierRules.LineMarker, StringComparison.Ordinal)))
-            .When(request => !string.IsNullOrWhiteSpace(request.RouteId))
-            .WithErrorCode(ValidationErrorCodes.InvalidReferenceId);
 
         RuleFor(request => request.StopId)
             .Must(id => IsValid(id!, id!.StartsWith(TransitIdentifierRules.QuayPrefix, StringComparison.Ordinal)))

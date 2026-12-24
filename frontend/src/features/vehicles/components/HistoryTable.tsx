@@ -7,6 +7,8 @@ const COORDINATE_DIGITS = 4;
 export function HistoryTable({ positions }: { positions: readonly Vehicle[] }) {
   const t = useTranslations('history');
   const format = useFormatter();
+  // Many operators publish no speed at all.
+  const hasSpeed = positions.some(({ speed }) => speed !== null);
 
   const formatCoordinate = (value: number) =>
     format.number(value, {
@@ -19,7 +21,7 @@ export function HistoryTable({ positions }: { positions: readonly Vehicle[] }) {
       <thead className="text-xs text-muted">
         <tr className="border-b border-border">
           <th scope="col" className="py-1.5 pr-2 font-medium">{t('time')}</th>
-          <th scope="col" className="py-1.5 pr-2 font-medium">{t('speed')}</th>
+          {hasSpeed && <th scope="col" className="py-1.5 pr-2 font-medium">{t('speed')}</th>}
           <th scope="col" className="py-1.5 font-medium">{t('position')}</th>
         </tr>
       </thead>
@@ -34,9 +36,11 @@ export function HistoryTable({ positions }: { positions: readonly Vehicle[] }) {
                 hourCycle: 'h23',
               })}
             </td>
-            <td className="py-1.5 pr-2">
-              {position.speed === null ? '-' : format.number(toKilometersPerHour(position.speed))}
-            </td>
+            {hasSpeed && (
+              <td className="py-1.5 pr-2">
+                {position.speed === null ? '-' : format.number(toKilometersPerHour(position.speed))}
+              </td>
+            )}
             <td className="py-1.5 whitespace-nowrap">
               {formatCoordinate(position.latitude)} / {formatCoordinate(position.longitude)}
             </td>

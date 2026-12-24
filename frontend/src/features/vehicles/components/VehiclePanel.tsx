@@ -6,35 +6,42 @@ import type { ReactNode } from 'react';
 import type { Vehicle } from '@/shared/api/types';
 import { Button } from '@/shared/ui/Button';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
+import { useVehicleNames } from '../hooks/useVehicleNames';
 import type { HistoryRange } from '../lib/historyWindow';
+import { isOutOfService } from '../lib/vehicleNumber';
 import { useVehicleSelection } from '../store/vehicleSelectionStore';
 import { TripProgressSection } from './TripProgressSection';
 import { VehicleDetails } from './VehicleDetails';
 import { VehicleHistory } from './VehicleHistory';
+import { VehicleTitle } from './VehicleTitle';
 
 const DEFAULT_RANGE: HistoryRange = '1h';
 
 interface VehiclePanelProps {
   vehicle: Vehicle;
+  onShowLine: (routeId: string) => void;
   /** Slot for content of other features, such as the alerts that affect this vehicle. */
   children?: ReactNode;
 }
 
-export function VehiclePanel({ vehicle, children }: VehiclePanelProps) {
+export function VehiclePanel({ vehicle, onShowLine, children }: VehiclePanelProps) {
   const t = useTranslations('vehicle');
   const tApp = useTranslations('app');
+  const names = useVehicleNames()(vehicle);
   const historyWindow = useVehicleSelection((state) => state.historyWindow);
   const openHistory = useVehicleSelection((state) => state.openHistory);
   const closeHistory = useVehicleSelection((state) => state.closeHistory);
   const clearSelection = useVehicleSelection((state) => state.clearSelection);
 
-  const title = t('title', { id: vehicle.vehicleLabel ?? vehicle.vehicleId });
+  const { routeId, tripId, serviceDate } = vehicle;
 
   return (
-    <section aria-label={title} className="flex h-full min-h-0 flex-col">
+    <section aria-label={names.subtitle} className="flex h-full min-h-0 flex-col">
       <div className="space-y-2 border-b border-border p-3">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="pt-1.5 font-semibold wrap-anywhere">{title}</h2>
+          <h2 className="min-w-0 pt-1">
+            <VehicleTitle names={names} />
+          </h2>
           <Button variant="ghost" size="icon" aria-label={tApp('close')} onClick={clearSelection}>
             <X aria-hidden className="size-4" />
           </Button>
@@ -59,9 +66,14 @@ export function VehiclePanel({ vehicle, children }: VehiclePanelProps) {
           />
         ) : (
           <div className="space-y-5">
-            <VehicleDetails vehicle={vehicle} />
-            {vehicle.tripId && <TripProgressSection tripId={vehicle.tripId} serviceDate={vehicle.serviceDate} />}
+            {tripId && !isOutOfService(vehicle) && <TripProgressSection tripId={tripId} serviceDate={serviceDate} />}
             {children}
+            <VehicleDetails vehicle={vehicle} line={names.line} />
+            {routeId && (
+              <Button className="w-full" onClick={() => onShowLine(routeId)}>
+                {t('showLine')}
+              </Button>
+            )}
           </div>
         )}
       </div>

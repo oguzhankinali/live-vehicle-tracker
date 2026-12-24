@@ -5,4 +5,5 @@ internal sealed record LineNode(
     string? PublicCode,
     string? Name,
     string? TransportMode,
+    NamedNode? Authority,
     NamedNode? Operator);

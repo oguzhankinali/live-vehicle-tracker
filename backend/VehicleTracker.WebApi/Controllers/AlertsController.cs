@@ -10,5 +10,6 @@ public sealed class AlertsController(IServiceAlertQueryService alerts) : Control
 {
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<ServiceAlertDto>>(StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<ServiceAlertDto>> GetActive() => Ok(alerts.GetActive());
+    public async Task<ActionResult<IReadOnlyList<ServiceAlertDto>>> GetActive(CancellationToken cancellationToken) =>
+        Ok(await alerts.GetActiveAsync(cancellationToken));
 }

@@ -1,75 +1,55 @@
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { Vehicle, VehicleReference } from '@/shared/api/types';
+import type { Line, Vehicle } from '@/shared/api/types';
 import { useNow } from '@/shared/lib/useNow';
+import { toTransportMode } from '@/shared/transit';
 import { DetailItem, DetailList } from '@/shared/ui/DetailList';
 import { vehicleReferenceQuery } from '../api/vehicleQueries';
-import { toKilometersPerHour } from '../lib/units';
+import { toCompassPoint, toKilometersPerHour } from '../lib/units';
 
-const STALE_AFTER_MS = 10 * 60_000;
+/** The age up to which the GTFS-Realtime best practices call a position current. */
+const STALE_AFTER_MS = 90_000;
 const MINUTE_MS = 60_000;
 
-const joinTexts = (separator: string, ...texts: (string | null | undefined)[]) =>
-  texts.filter(Boolean).join(separator);
-
-/** Names replace the raw identifiers as soon as they are loaded. */
-function getDisplayNames(vehicle: Vehicle, reference: VehicleReference | undefined) {
-  const { line, stop, trip } = reference ?? {};
-
-  return {
-    line: joinTexts(' - ', line?.publicCode, line?.name) || vehicle.routeId,
-    trip: joinTexts(' → ', trip?.origin, trip?.destination) || trip?.publicCode || vehicle.tripId,
-    stop: stop?.name ?? vehicle.stopId,
-  };
-}
-
-export function VehicleDetails({ vehicle }: { vehicle: Vehicle }) {
+/** Many operators publish no speed or occupancy. Rows without a value are left out. */
+export function VehicleDetails({ vehicle, line }: { vehicle: Vehicle; line: Line | undefined }) {
   const t = useTranslations('vehicle');
+  const tTransport = useTranslations('transport');
   const format = useFormatter();
   const now = useNow();
-  const { routeId, stopId, tripId } = vehicle;
-  const { data: reference } = useQuery(vehicleReferenceQuery({ routeId, stopId, tripId }));
+  const { stopId, tripId, currentStatus, occupancyStatus, speed, bearing } = vehicle;
+  const { data: reference } = useQuery(vehicleReferenceQuery({ stopId, tripId }));
 
-  const names = getDisplayNames(vehicle, reference);
+  const mode = toTransportMode(line?.transportMode);
+  const trip = [reference?.trip?.origin, reference?.trip?.destination].filter(Boolean).join(' → ');
   const observedAt = Math.min(Date.parse(vehicle.timestamp), now);
   const ageMs = now - observedAt;
 
   return (
-    <div className="space-y-2">
+    <section className="space-y-2">
+      <h3 className="text-sm font-semibold">{t('about')}</h3>
       {ageMs >= STALE_AFTER_MS && (
         <p className="rounded-md border border-border bg-subtle px-3 py-2 text-sm text-warning">
           {t('stale', { minutes: Math.floor(ageMs / MINUTE_MS) })}
         </p>
       )}
       <DetailList>
-        <DetailItem label={t('line')} title={routeId ?? undefined}>
-          {names.line ?? t('unknown')}
-        </DetailItem>
-        {reference?.line?.operatorName && (
-          <DetailItem label={t('operator')}>{reference.line.operatorName}</DetailItem>
-        )}
-        <DetailItem label={t('trip')} title={tripId ?? undefined}>
-          {names.trip ?? t('unknown')}
-        </DetailItem>
-        <DetailItem label={t('stop')} title={stopId ?? undefined}>
-          {names.stop ?? t('unknown')}
-        </DetailItem>
-        <DetailItem label={t('status')}>
-          {vehicle.currentStatus ? t(`statusValue.${vehicle.currentStatus}`) : t('unknown')}
-        </DetailItem>
+        <DetailItem label={t('trip')}>{trip || null}</DetailItem>
+        <DetailItem label={t('stop')}>{reference?.stopName}</DetailItem>
+        <DetailItem label={t('status')}>{currentStatus && t(`statusValue.${currentStatus}`)}</DetailItem>
         <DetailItem label={t('occupancy')}>
-          {t(`occupancyValue.${vehicle.occupancyStatus ?? 'NoDataAvailable'}`)}
+          {occupancyStatus && occupancyStatus !== 'NoDataAvailable' ? t(`occupancyValue.${occupancyStatus}`) : null}
         </DetailItem>
         <DetailItem label={t('speed')}>
-          {vehicle.speed === null
-            ? t('unknown')
-            : t('speedValue', { value: toKilometersPerHour(vehicle.speed) })}
+          {speed === null ? null : t('speedValue', { value: toKilometersPerHour(speed) })}
         </DetailItem>
         <DetailItem label={t('bearing')}>
-          {vehicle.bearing === null ? t('unknown') : t('bearingValue', { value: Math.round(vehicle.bearing) })}
+          {bearing === null ? null : t(`bearingValue.${toCompassPoint(bearing)}`)}
         </DetailItem>
+        <DetailItem label={t('mode')}>{mode && tTransport(`mode.${mode}`)}</DetailItem>
+        <DetailItem label={t('operator')}>{line?.operator}</DetailItem>
         <DetailItem label={t('lastUpdate')}>{format.relativeTime(observedAt, now)}</DetailItem>
       </DetailList>
-    </div>
+    </section>
   );
 }

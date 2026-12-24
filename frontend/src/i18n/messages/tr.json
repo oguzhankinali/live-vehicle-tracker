@@ -18,38 +18,65 @@
     "loading": "Araç konumları yükleniyor...",
     "error": "Araç konumları alınamadı. Yeniden deneniyor.",
     "empty": "Şu anda konum bildiren araç yok.",
-    "noMatch": "Filtreye uyan araç yok."
+    "noMatch": "Filtreye uyan araç yok.",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "attribution": "Harita kaynağını göster veya gizle"
+  },
+  "transport": {
+    "mode": {
+      "bus": "Otobüs",
+      "coach": "Şehirlerarası otobüs",
+      "rail": "Tren",
+      "metro": "Metro",
+      "tram": "Tramvay",
+      "water": "Feribot",
+      "air": "Uçak",
+      "taxi": "Taksi",
+      "cableway": "Teleferik"
+    }
   },
   "vehicles": {
     "tab": "Araçlar",
-    "search": "Araç ara",
-    "searchPlaceholder": "Araç no, etiket veya hat",
-    "route": "Hatta göre filtrele",
-    "routePlaceholder": "Hat, örn. RUT:Line:31",
+    "search": "Ara",
+    "searchPlaceholder": "Hat no, güzergâh, işletme veya araç no",
+    "mode": "Araç türü",
+    "anyMode": "Tüm araçlar",
+    "removeRoute": "Hat filtresini kaldır",
     "clear": "Filtreyi temizle",
     "count": "{total, number} araç",
     "filteredCount": "{total, number} araçtan {matches, number} tanesi",
     "listLimit": "İlk {limit, number} araç listeleniyor. Daraltmak için arama yapın.",
-    "noRoute": "Hat bilgisi yok"
+    "noMatch": "Filtreye uyan araç yok.",
+    "noLine": "Hat bilgisi yok",
+    "lineNumber": "Hat {code}",
+    "vehicleNumber": "Araç {number}",
+    "outOfService": "Servis dışı"
   },
   "vehicle": {
-    "title": "Araç {id}",
     "views": "Araç görünümü",
     "details": "Ayrıntılar",
     "history": "Konum geçmişi",
-    "line": "Hat",
     "operator": "Operatör",
     "trip": "Sefer",
     "stop": "Durak",
     "speed": "Hız",
     "speedValue": "{value, number} km/sa",
     "bearing": "Yön",
-    "bearingValue": "{value, number}°",
+    "bearingValue": {
+      "n": "Kuzey",
+      "ne": "Kuzeydoğu",
+      "e": "Doğu",
+      "se": "Güneydoğu",
+      "s": "Güney",
+      "sw": "Güneybatı",
+      "w": "Batı",
+      "nw": "Kuzeybatı"
+    },
     "status": "Durum",
     "occupancy": "Doluluk",
     "lastUpdate": "Son konum",
-    "unknown": "Bilinmiyor",
-    "stale": "Araç {minutes, number} dakikadır yeni konum göndermedi.",
+    "stale": "{minutes, number} dakikadır yeni konum gelmedi. Araç artık başka bir yerde olabilir.",
     "statusValue": {
       "IncomingAt": "Durağa yaklaşıyor",
       "StoppedAt": "Durakta bekliyor",
@@ -63,9 +90,11 @@
       "CrushedStandingRoomOnly": "Çok kalabalık",
       "Full": "Dolu",
       "NotAcceptingPassengers": "Yolcu almıyor",
-      "NoDataAvailable": "Veri yok",
       "NotBoardable": "Binişe kapalı"
-    }
+    },
+    "about": "Araç bilgileri",
+    "showLine": "Bu hattaki tüm araçları göster",
+    "mode": "Araç türü"
   },
   "trip": {
     "title": "Gecikme ve sıradaki duraklar",
@@ -78,7 +107,8 @@
     "onTime": "Zamanında",
     "late": "{minutes, number} dk geç",
     "early": "{minutes, number} dk erken",
-    "timeZone": "Saatler Norveç yerel saatidir."
+    "timeZone": "Saatler Norveç yerel saatidir.",
+    "unknownStop": "Adı bilinmeyen durak"
   },
   "history": {
     "range": "Zaman aralığı",

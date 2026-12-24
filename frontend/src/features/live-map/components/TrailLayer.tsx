@@ -2,11 +2,10 @@ import type { FeatureCollection } from 'geojson';
 import { useEffect, useEffectEvent, useMemo } from 'react';
 import { Layer, Source, useMap } from 'react-map-gl/maplibre';
 import { readColorToken } from '../lib/colorTokens';
+import { fitPositions } from '../lib/fitPositions';
 import { toLine, toPoint, type MapPosition } from '../lib/geoJson';
-import { getVisibleAreaPadding } from '../lib/visibleArea';
 import { VEHICLE_LAYER_ID } from './VehicleLayer';
 
-const MAX_FIT_ZOOM = 15;
 const ROUND_LINE = { 'line-join': 'round', 'line-cap': 'round' } as const;
 
 export interface MapTrail {
@@ -20,20 +19,9 @@ export function TrailLayer({ trail }: { trail: MapTrail }) {
   const { points } = trail;
 
   const fitTrail = useEffectEvent(() => {
-    if (!map || points.length === 0) {
-      return;
+    if (map) {
+      fitPositions(map, points);
     }
-
-    const longitudes = points.map((point) => point.longitude);
-    const latitudes = points.map((point) => point.latitude);
-
-    map.fitBounds(
-      [
-        [Math.min(...longitudes), Math.min(...latitudes)],
-        [Math.max(...longitudes), Math.max(...latitudes)],
-      ],
-      { padding: getVisibleAreaPadding(map.getContainer()), maxZoom: MAX_FIT_ZOOM },
-    );
   });
 
   useEffect(() => {

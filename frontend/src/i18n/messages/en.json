@@ -18,38 +18,65 @@
     "loading": "Loading vehicle positions...",
     "error": "Vehicle positions could not be loaded. Trying again.",
     "empty": "No vehicle is reporting its position right now.",
-    "noMatch": "No vehicle matches the filter."
+    "noMatch": "No vehicle matches the filter.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "attribution": "Show or hide the map source"
+  },
+  "transport": {
+    "mode": {
+      "bus": "Bus",
+      "coach": "Coach",
+      "rail": "Train",
+      "metro": "Metro",
+      "tram": "Tram",
+      "water": "Ferry",
+      "air": "Plane",
+      "taxi": "Taxi",
+      "cableway": "Cable car"
+    }
   },
   "vehicles": {
     "tab": "Vehicles",
-    "search": "Search vehicles",
-    "searchPlaceholder": "Vehicle number, label or line",
-    "route": "Filter by line",
-    "routePlaceholder": "Line, e.g. RUT:Line:31",
+    "search": "Search",
+    "searchPlaceholder": "Line, route, operator or vehicle no.",
+    "mode": "Vehicle type",
+    "anyMode": "All vehicles",
+    "removeRoute": "Remove line filter",
     "clear": "Clear filter",
     "count": "{total, plural, one {# vehicle} other {# vehicles}}",
     "filteredCount": "{matches, number} of {total, number} vehicles",
     "listLimit": "Showing the first {limit, number} vehicles. Search to narrow the list.",
-    "noRoute": "No line information"
+    "noMatch": "No vehicle matches the filter.",
+    "noLine": "No line information",
+    "lineNumber": "Line {code}",
+    "vehicleNumber": "Vehicle {number}",
+    "outOfService": "Out of service"
   },
   "vehicle": {
-    "title": "Vehicle {id}",
     "views": "Vehicle view",
     "details": "Details",
     "history": "Position history",
-    "line": "Line",
     "operator": "Operator",
     "trip": "Trip",
     "stop": "Stop",
     "speed": "Speed",
     "speedValue": "{value, number} km/h",
     "bearing": "Bearing",
-    "bearingValue": "{value, number}°",
+    "bearingValue": {
+      "n": "North",
+      "ne": "Northeast",
+      "e": "East",
+      "se": "Southeast",
+      "s": "South",
+      "sw": "Southwest",
+      "w": "West",
+      "nw": "Northwest"
+    },
     "status": "Status",
     "occupancy": "Occupancy",
     "lastUpdate": "Last position",
-    "unknown": "Unknown",
-    "stale": "The vehicle has not sent a new position for {minutes, plural, one {# minute} other {# minutes}}.",
+    "stale": "No new position for {minutes, plural, one {# minute} other {# minutes}}. The vehicle may be somewhere else by now.",
     "statusValue": {
       "IncomingAt": "Approaching the stop",
       "StoppedAt": "At the stop",
@@ -63,9 +90,11 @@
       "CrushedStandingRoomOnly": "Very crowded",
       "Full": "Full",
       "NotAcceptingPassengers": "Not accepting passengers",
-      "NoDataAvailable": "No data",
       "NotBoardable": "Not boardable"
-    }
+    },
+    "about": "About this vehicle",
+    "showLine": "Show all vehicles on this line",
+    "mode": "Vehicle type"
   },
   "trip": {
     "title": "Delay and next stops",
@@ -78,7 +107,8 @@
     "onTime": "On time",
     "late": "{minutes, number} min late",
     "early": "{minutes, number} min early",
-    "timeZone": "Times are in Norwegian local time."
+    "timeZone": "Times are in Norwegian local time.",
+    "unknownStop": "Unnamed stop"
   },
   "history": {
     "range": "Time range",

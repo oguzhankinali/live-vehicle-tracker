@@ -1,6 +1,7 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
-export const INITIAL_VIEW = { longitude: 10.7522, latitude: 59.9139, zoom: 10 };
+/** The whole country: Ruter, the operator of Oslo, publishes no positions in this feed. */
+export const INITIAL_VIEW = { longitude: 13, latitude: 64, zoom: 4.2 };
 
 export const MAP_STYLE: StyleSpecification = {
   version: 8,

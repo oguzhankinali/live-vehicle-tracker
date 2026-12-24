@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl';
 import type { Vehicle } from '@/shared/api/types';
 import { cn } from '@/shared/lib/cn';
+import { useVehicleNames } from '../hooks/useVehicleNames';
 import { useVehicleSelection } from '../store/vehicleSelectionStore';
+import { VehicleTitle } from './VehicleTitle';
 
 const MAX_VISIBLE_VEHICLES = 50;
 
@@ -12,6 +14,7 @@ interface VehicleListProps {
 
 export function VehicleList({ vehicles, onSelect }: VehicleListProps) {
   const t = useTranslations('vehicles');
+  const getNames = useVehicleNames();
   const selectedVehicleId = useVehicleSelection((state) => state.selectedVehicleId);
 
   return (
@@ -24,12 +27,11 @@ export function VehicleList({ vehicles, onSelect }: VehicleListProps) {
               aria-pressed={vehicle.vehicleId === selectedVehicleId}
               onClick={() => onSelect(vehicle)}
               className={cn(
-                'block w-full px-3 py-2 text-left text-sm hover:bg-subtle',
+                'block w-full px-3 py-2 text-left hover:bg-subtle',
                 vehicle.vehicleId === selectedVehicleId && 'bg-subtle',
               )}
             >
-              <span className="block font-medium wrap-anywhere">{vehicle.vehicleLabel ?? vehicle.vehicleId}</span>
-              <span className="block text-xs text-muted wrap-anywhere">{vehicle.routeId ?? t('noRoute')}</span>
+              <VehicleTitle names={getNames(vehicle)} />
             </button>
           </li>
         ))}

@@ -17,6 +17,7 @@ const alertListSchema: z.ZodType<ServiceAlert[]> = z.array(
       z.object({
         routeId: z.string().nullable(),
         stopId: z.string().nullable(),
+        stopName: z.string().nullable(),
         tripId: z.string().nullable(),
       }),
     ),

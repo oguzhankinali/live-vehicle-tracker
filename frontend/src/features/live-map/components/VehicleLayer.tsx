@@ -16,9 +16,10 @@ export function VehicleLayer({ vehicles }: { vehicles: readonly MapVehicle[] }) 
         id={VEHICLE_LAYER_ID}
         type="circle"
         paint={{
-          'circle-radius': 5,
+          // Smaller while the whole country is visible, where the dots would cover each other.
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 2.5, 10, 6],
           'circle-color': readColorToken('primary'),
-          'circle-stroke-width': 1.5,
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 10, 1.5],
           'circle-stroke-color': readColorToken('surface'),
         }}
       />

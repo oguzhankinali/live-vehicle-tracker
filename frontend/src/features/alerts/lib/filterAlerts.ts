@@ -1,17 +1,23 @@
 import type { ServiceAlert } from '@/shared/api/types';
-import { includesText } from '@/shared/lib/includesText';
+import { containsWord, toSearchWords } from '@/shared/lib/searchText';
+import type { LinesById } from '@/shared/transit';
 
-/** Finds alerts by line, stop or any part of their text in any language. */
-export function filterAlerts(alerts: readonly ServiceAlert[], term: string): readonly ServiceAlert[] {
-  if (term.trim() === '') {
-    return alerts;
-  }
+/** Every word has to appear in a line, a stop or the text of the alert, in any language. */
+export function filterAlerts(alerts: readonly ServiceAlert[], term: string, lines: LinesById): readonly ServiceAlert[] {
+  const words = toSearchWords(term);
 
-  return alerts.filter(
-    (alert) =>
-      alert.informedEntities.some(({ routeId, stopId }) => includesText(routeId, term) || includesText(stopId, term)) ||
-      [...alert.header, ...alert.description].some(({ text }) => includesText(text, term)),
-  );
+  return alerts.filter((alert) => {
+    const searchable = [
+      ...[...alert.header, ...alert.description].map(({ text }) => text),
+      ...alert.informedEntities.flatMap(({ routeId, stopName }) => {
+        const line = routeId ? lines.get(routeId) : undefined;
+
+        return [stopName, line?.publicCode, line?.name, line?.authority];
+      }),
+    ];
+
+    return words.every((word) => searchable.some((value) => containsWord(value, word)));
+  });
 }
 
 export interface TripReference {

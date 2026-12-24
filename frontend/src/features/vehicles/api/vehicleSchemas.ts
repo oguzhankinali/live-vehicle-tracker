@@ -48,22 +48,7 @@ export const vehicleHistoryPageSchema: z.ZodType<VehicleHistoryPage> = z.object(
 });
 
 export const vehicleReferenceSchema: z.ZodType<VehicleReference> = z.object({
-  line: z
-    .object({
-      id: z.string(),
-      publicCode: z.string().nullable(),
-      name: z.string().nullable(),
-      transportMode: z.string().nullable(),
-      operatorName: z.string().nullable(),
-    })
-    .nullable(),
-  stop: z
-    .object({
-      id: z.string(),
-      name: z.string(),
-      stopPlaceName: z.string().nullable(),
-    })
-    .nullable(),
+  stopName: z.string().nullable(),
   trip: z
     .object({
       id: z.string(),

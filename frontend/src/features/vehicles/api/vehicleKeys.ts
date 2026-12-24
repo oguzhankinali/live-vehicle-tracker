@@ -1,7 +1,6 @@
 import type { HistoryWindow } from '../lib/historyWindow';
 
 export interface ReferenceIds {
-  routeId: string | null;
   stopId: string | null;
   tripId: string | null;
 }

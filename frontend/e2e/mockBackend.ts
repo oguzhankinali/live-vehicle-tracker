@@ -30,7 +30,20 @@ export const createVehicle = (vehicleId: string, routeId: string, changes: objec
 
 const vehicles = [createVehicle('1001', 'RUT:Line:31'), createVehicle('2002', 'RUT:Line:54')];
 
+const createLine = (id: string, publicCode: string, name: string) => ({
+  id,
+  publicCode,
+  name,
+  transportMode: 'bus',
+  authority: 'Ruter',
+  operator: 'Unibuss',
+});
+
 const responses: [pattern: string, body: unknown][] = [
+  [
+    '**/api/lines',
+    [createLine('RUT:Line:31', '31', 'Fornebu - Grorud'), createLine('RUT:Line:54', '54', 'Aker brygge - Kjelsås')],
+  ],
   ['**/api/vehicles/latest', vehicles],
   [
     '**/api/vehicles/1001/history*',
@@ -53,8 +66,7 @@ const responses: [pattern: string, body: unknown][] = [
   [
     '**/api/vehicles/reference*',
     {
-      line: { id: 'RUT:Line:31', publicCode: '31', name: 'Fornebu - Grorud', transportMode: 'bus', operatorName: 'Ruter' },
-      stop: { id: 'NSR:Quay:1', name: 'Jernbanetorget', stopPlaceName: null },
+      stopName: 'Jernbanetorget',
       trip: null,
     },
   ],
@@ -83,7 +95,7 @@ const responses: [pattern: string, body: unknown][] = [
         id: 'alert-1',
         header: [{ text: 'Linje 31 er forsinket', language: 'no' }],
         description: [],
-        informedEntities: [{ routeId: 'RUT:Line:31', stopId: null, tripId: null }],
+        informedEntities: [{ routeId: 'RUT:Line:31', stopId: null, stopName: null, tripId: null }],
         startsAtUtc: null,
         endsAtUtc: null,
         url: null,

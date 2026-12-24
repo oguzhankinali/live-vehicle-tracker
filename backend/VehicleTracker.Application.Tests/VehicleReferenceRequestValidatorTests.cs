@@ -9,30 +9,29 @@ public sealed class VehicleReferenceRequestValidatorTests
     private readonly VehicleReferenceRequestValidator _validator = new();
 
     [Theory]
-    [InlineData("VKT:Line:54", null, null)]
-    [InlineData(null, "NSR:Quay:33333", null)]
-    [InlineData(null, null, "FIN:ServiceJourney:5726")]
-    public void OneWellFormedIdentifier_IsEnough(string? routeId, string? stopId, string? tripId)
+    [InlineData("NSR:Quay:33333", null)]
+    [InlineData(null, "FIN:ServiceJourney:5726")]
+    public void OneWellFormedIdentifier_IsEnough(string? stopId, string? tripId)
     {
-        Assert.True(_validator.Validate(new VehicleReferenceRequest(routeId, stopId, tripId)).IsValid);
+        Assert.True(_validator.Validate(new VehicleReferenceRequest(stopId, tripId)).IsValid);
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("  ")]
-    public void MissingIdentifiers_AreRejected(string? routeId)
+    public void MissingIdentifiers_AreRejected(string? stopId)
     {
-        AssertRejected(new VehicleReferenceRequest(routeId), ValidationErrorCodes.ReferenceIdRequired);
+        AssertRejected(new VehicleReferenceRequest(stopId), ValidationErrorCodes.ReferenceIdRequired);
     }
 
     [Theory]
-    [InlineData("54", null, null)]
-    [InlineData(null, "NSR:StopPlace:1", null)]
-    [InlineData(null, null, "FIN:Line:5726")]
-    public void MalformedIdentifier_IsRejected(string? routeId, string? stopId, string? tripId)
+    [InlineData("33333", null)]
+    [InlineData("NSR:StopPlace:1", null)]
+    [InlineData(null, "FIN:Line:5726")]
+    public void MalformedIdentifier_IsRejected(string? stopId, string? tripId)
     {
         AssertRejected(
-            new VehicleReferenceRequest(routeId, stopId, tripId),
+            new VehicleReferenceRequest(stopId, tripId),
             ValidationErrorCodes.InvalidReferenceId);
     }
 
@@ -40,7 +39,7 @@ public sealed class VehicleReferenceRequestValidatorTests
     public void OverlongIdentifier_IsRejected()
     {
         AssertRejected(
-            new VehicleReferenceRequest($"VKT:Line:{new string('1', 200)}"),
+            new VehicleReferenceRequest($"NSR:Quay:{new string('1', 200)}"),
             ValidationErrorCodes.InvalidReferenceId);
     }
 

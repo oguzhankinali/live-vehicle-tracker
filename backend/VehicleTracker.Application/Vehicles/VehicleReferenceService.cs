@@ -9,20 +9,23 @@ public sealed class VehicleReferenceService(ITransitReferenceProvider provider) 
         VehicleReferenceRequest request,
         CancellationToken cancellationToken = default)
     {
-        var line = FindAsync(request.RouteId, provider.GetLineAsync, cancellationToken);
-        var stop = FindAsync(request.StopId, provider.GetStopAsync, cancellationToken);
-        var trip = FindAsync(request.TripId, provider.GetTripAsync, cancellationToken);
+        var stopName = GetStopNameAsync(request.StopId, cancellationToken);
+        var trip = string.IsNullOrWhiteSpace(request.TripId)
+            ? Task.FromResult<TripReferenceDto?>(null)
+            : provider.GetTripAsync(request.TripId, cancellationToken);
 
-        return new VehicleReferenceDto(await line, await stop, await trip);
+        return new VehicleReferenceDto(await stopName, await trip);
     }
 
-    private static Task<T?> FindAsync<T>(
-        string? id,
-        Func<string, CancellationToken, Task<T?>> find,
-        CancellationToken cancellationToken) where T : class
+    private async Task<string?> GetStopNameAsync(string? stopId, CancellationToken cancellationToken)
     {
-        return string.IsNullOrWhiteSpace(id)
-            ? Task.FromResult<T?>(null)
-            : find(id, cancellationToken);
+        if (string.IsNullOrWhiteSpace(stopId))
+        {
+            return null;
+        }
+
+        var names = await provider.GetStopNamesAsync([stopId], cancellationToken);
+
+        return names.GetValueOrDefault(stopId);
     }
 }

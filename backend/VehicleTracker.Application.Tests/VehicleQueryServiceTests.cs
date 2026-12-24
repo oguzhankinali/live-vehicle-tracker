@@ -1,5 +1,6 @@
 using NSubstitute;
 using VehicleTracker.Application.Common.Interfaces;
+using VehicleTracker.Application.Common.Models;
 using VehicleTracker.Application.Vehicles;
 using VehicleTracker.TestSupport;
 
@@ -7,6 +8,7 @@ namespace VehicleTracker.Application.Tests;
 
 public sealed class VehicleQueryServiceTests
 {
+    private readonly ITransitReferenceProvider _references = Substitute.For<ITransitReferenceProvider>();
     private readonly VehicleQueryService _service;
 
     public VehicleQueryServiceTests()
@@ -16,22 +18,39 @@ public sealed class VehicleQueryServiceTests
         [
             TestVehicles.Create("1001", "VKT:Line:54"),
             TestVehicles.Create("1002", "VKT:Line:54"),
-            TestVehicles.Create("1003", "RUT:Line:2")
+            TestVehicles.Create("1003", "RUT:Line:2"),
+            TestVehicles.Create("1004", routeId: null)
         ]);
 
-        _service = new VehicleQueryService(liveStore);
+        _service = new VehicleQueryService(liveStore, _references);
     }
 
     [Fact]
-    public void WithoutFilters_ReturnsAllVehicles()
+    public async Task WithoutTerms_ReturnsAllVehiclesWithoutLookingUpLines()
     {
-        Assert.Equal(3, _service.GetLatest().Count);
+        Assert.Equal(4, (await _service.SearchAsync(null, " ")).Count);
+        await _references.DidNotReceiveWithAnyArgs().GetLinesAsync(default);
     }
 
     [Fact]
-    public void Filters_AreApplied()
+    public async Task Search_UsesTheNamesOfTheLines()
     {
-        var result = _service.GetLatest(route: "Line:54", search: "1002");
+        _references.GetLinesAsync(Arg.Any<CancellationToken>()).Returns(new Dictionary<string, LineDto>
+        {
+            ["RUT:Line:2"] = new("RUT:Line:2", "2", "Skullerud", "metro", "Ruter", "Sporveien")
+        });
+
+        var result = await _service.SearchAsync(route: null, search: "ruter");
+
+        Assert.Equal("1003", Assert.Single(result).VehicleId);
+    }
+
+    [Fact]
+    public async Task WhenLinesAreUnavailable_SearchStillFindsVehicleNumbers()
+    {
+        _references.GetLinesAsync(Arg.Any<CancellationToken>()).Returns((IReadOnlyDictionary<string, LineDto>?)null);
+
+        var result = await _service.SearchAsync(route: "VKT:Line:54", search: "1002");
 
         Assert.Equal("1002", Assert.Single(result).VehicleId);
     }

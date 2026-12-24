@@ -12,14 +12,13 @@ public sealed class VehicleReferenceServiceTests
     [Fact]
     public async Task OnlyRequestedIdentifiers_AreLookedUp()
     {
-        var line = new LineReferenceDto("VKT:Line:54", "54", "Kaldnes-Skallev", "bus", "Tide");
-        _provider.GetLineAsync("VKT:Line:54", Arg.Any<CancellationToken>()).Returns(line);
+        _provider.GetStopNamesAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, string> { ["NSR:Quay:1"] = "Jernbanetorget" });
 
         var result = await new VehicleReferenceService(_provider)
-            .GetAsync(new VehicleReferenceRequest(RouteId: "VKT:Line:54"));
+            .GetAsync(new VehicleReferenceRequest(StopId: "NSR:Quay:1"));
 
-        Assert.Equal(new VehicleReferenceDto(line, null, null), result);
-        await _provider.DidNotReceiveWithAnyArgs().GetStopAsync(default!, default);
+        Assert.Equal(new VehicleReferenceDto("Jernbanetorget", null), result);
         await _provider.DidNotReceiveWithAnyArgs().GetTripAsync(default!, default);
     }
 }

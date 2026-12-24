@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useLines } from '@/shared/transit';
 import { SearchField } from '@/shared/ui/SearchField';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 import { useActiveAlerts } from '../hooks/useActiveAlerts';
@@ -12,6 +13,7 @@ export function AlertsPanel() {
   const t = useTranslations('alerts');
   const tApp = useTranslations('app');
   const [term, setTerm] = useState('');
+  const lines = useLines();
   const { data: alerts, isPending, isError, refetch } = useActiveAlerts();
 
   if (isPending) {
@@ -30,7 +32,7 @@ export function AlertsPanel() {
     return <StatusMessage>{t('empty')}</StatusMessage>;
   }
 
-  const matches = filterAlerts(alerts, term);
+  const matches = filterAlerts(alerts, term, lines);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

@@ -2,6 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibregl from 'maplibre-gl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Map, { AttributionControl, NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
 import { INITIAL_VIEW, MAP_STYLE } from '../config/mapStyle';
@@ -10,6 +11,7 @@ import { MapFocus } from './MapFocus';
 import { SelectedVehicleLayer } from './SelectedVehicleLayer';
 import { TrailLayer, type MapTrail } from './TrailLayer';
 import { VEHICLE_HIT_LAYER_ID, VehicleLayer } from './VehicleLayer';
+import { VehicleTooltip } from './VehicleTooltip';
 
 // The bundler moves the library, so MapLibre cannot find its worker file on its own.
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
@@ -18,20 +20,27 @@ const INTERACTIVE_LAYERS = [VEHICLE_HIT_LAYER_ID];
 
 export interface LiveMapProps {
   vehicles: readonly MapVehicle[];
-  selectedVehicle: MapVehicle | null;
+  selectedPosition: MapPosition | null;
   trail: MapTrail | null;
-  focus: MapPosition | null;
+  /** The camera moves to these positions whenever a new array is passed. */
+  focus: readonly MapPosition[];
   onSelect: (vehicleId: string) => void;
 }
 
-export function LiveMap({ vehicles, selectedVehicle, trail, focus, onSelect }: LiveMapProps) {
-  const [isOverVehicle, setIsOverVehicle] = useState(false);
+const findVehicle = (event: MapLayerMouseEvent) =>
+  event.features?.[0]?.properties as VehicleProperties | undefined;
+
+export function LiveMap({ vehicles, selectedPosition, trail, focus, onSelect }: LiveMapProps) {
+  const t = useTranslations('map');
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hovered = vehicles.find(({ vehicleId }) => vehicleId === hoveredId);
 
   const handleClick = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties as VehicleProperties | undefined;
+    const vehicle = findVehicle(event);
+    setHoveredId(null);
 
-    if (properties) {
-      onSelect(properties.vehicleId);
+    if (vehicle) {
+      onSelect(vehicle.vehicleId);
     }
   };
 
@@ -41,19 +50,26 @@ export function LiveMap({ vehicles, selectedVehicle, trail, focus, onSelect }: L
       mapStyle={MAP_STYLE}
       initialViewState={INITIAL_VIEW}
       attributionControl={false}
-      cursor={isOverVehicle ? 'pointer' : 'grab'}
+      locale={{
+        'Map.Title': t('label'),
+        'NavigationControl.ZoomIn': t('zoomIn'),
+        'NavigationControl.ZoomOut': t('zoomOut'),
+        'AttributionControl.ToggleAttribution': t('attribution'),
+      }}
+      cursor={hovered ? 'pointer' : 'grab'}
       interactiveLayerIds={INTERACTIVE_LAYERS}
       onClick={handleClick}
-      onMouseEnter={() => setIsOverVehicle(true)}
-      onMouseLeave={() => setIsOverVehicle(false)}
+      onMouseMove={(event) => setHoveredId(findVehicle(event)?.vehicleId ?? null)}
+      onMouseOut={() => setHoveredId(null)}
     >
       <NavigationControl position="top-left" showCompass={false} />
       {/* The vehicle panel covers the default corner, and the attribution always has to be visible. */}
       <AttributionControl position="top-left" />
       <VehicleLayer vehicles={vehicles} />
       {trail && <TrailLayer trail={trail} />}
-      {selectedVehicle && <SelectedVehicleLayer vehicle={selectedVehicle} />}
-      {focus && <MapFocus target={focus} />}
+      {selectedPosition && <SelectedVehicleLayer position={selectedPosition} />}
+      {hovered && <VehicleTooltip vehicle={hovered} />}
+      <MapFocus targets={focus} />
     </Map>
   );
 }

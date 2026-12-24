@@ -60,6 +60,20 @@ public sealed class AlertAndTripTests(TrackerApiFactory api)
     }
 
     [Fact]
+    public async Task Lines_AreServedUntilEnturIsUnavailable()
+    {
+        var line = new LineDto("ATB:Line:2_13", "13", "Lerkendal - Havstad", "bus", "AtB", "Tide");
+        api.ReferenceProvider.GetLinesAsync(Arg.Any<CancellationToken>()).Returns(
+            new Dictionary<string, LineDto> { [line.Id] = line },
+            (IReadOnlyDictionary<string, LineDto>?)null);
+
+        Assert.Equal([line], await _client.GetFromJsonAsync<List<LineDto>>("/api/lines"));
+
+        var unavailable = await _client.GetAsync("/api/lines");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, unavailable.StatusCode);
+    }
+
+    [Fact]
     public async Task TripWithoutRealtimeData_IsNotFound()
     {
         var response = await _client.GetAsync("/api/trips/unknown/progress");

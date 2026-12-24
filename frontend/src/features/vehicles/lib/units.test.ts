@@ -1,8 +1,19 @@
 import { expect, test } from 'vitest';
-import { describeDelay, toKilometersPerHour } from './units';
+import { describeDelay, toCompassPoint, toKilometersPerHour } from './units';
 
 test('speed is converted to km/h', () => {
   expect(toKilometersPerHour(10)).toBe(36);
+});
+
+test.each([
+  [0, 'n'],
+  [44, 'ne'],
+  [180, 's'],
+  [315, 'nw'],
+  [350, 'n'],
+  [360, 'n'],
+])('%d degrees point to %s', (degrees, expected) => {
+  expect(toCompassPoint(degrees)).toBe(expected);
 });
 
 test.each([

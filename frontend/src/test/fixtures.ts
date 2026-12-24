@@ -1,4 +1,4 @@
-import type { ServiceAlert, Vehicle } from '@/shared/api/types';
+import type { Line, ServiceAlert, Vehicle } from '@/shared/api/types';
 
 export const createVehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({
   feedEntityId: 'entity-1001',
@@ -18,6 +18,16 @@ export const createVehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({
   occupancyStatus: null,
   timestamp: new Date().toISOString(),
   receivedAtUtc: new Date().toISOString(),
+  ...overrides,
+});
+
+export const createLine = (overrides: Partial<Line> = {}): Line => ({
+  id: 'VKT:Line:54',
+  publicCode: '54',
+  name: 'Kaldnes - Skallev',
+  transportMode: 'bus',
+  authority: 'VKT',
+  operator: 'Tide',
   ...overrides,
 });
 

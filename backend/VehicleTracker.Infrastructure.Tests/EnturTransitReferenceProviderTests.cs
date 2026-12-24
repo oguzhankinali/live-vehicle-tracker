@@ -9,9 +9,11 @@ namespace VehicleTracker.Infrastructure.Tests;
 
 public sealed class EnturTransitReferenceProviderTests
 {
-    private const string LineJson = """
-        {"data":{"line":{"id":"VKT:Line:54","publicCode":"54","name":"Kaldnes-Tønsberg-Skallev",
-        "transportMode":"bus","operator":{"name":"Tide avd. Vestfold"}}}}
+    private const string LinesJson = """
+        {"data":{"lines":[
+        {"id":"VKT:Line:54","publicCode":"54","name":"Kaldnes-Skallev","transportMode":"bus",
+        "authority":{"name":"VKT"},"operator":{"name":"Tide avd. Vestfold"}},
+        {"id":"KOL:Line:8_100","publicCode":"100","name":"100","transportMode":"bus","authority":null,"operator":null}]}}
         """;
 
     private const string TripJson = """
@@ -20,7 +22,7 @@ public sealed class EnturTransitReferenceProviderTests
         {"quay":{"name":"Hasvik ferjekai"},"destinationDisplay":null}]}}}
         """;
 
-    private string _json = LineJson;
+    private string _json = LinesJson;
     private readonly StubHttpMessageHandler _handler;
     private readonly EnturTransitReferenceProvider _provider;
 
@@ -38,16 +40,52 @@ public sealed class EnturTransitReferenceProviderTests
     }
 
     [Fact]
-    public async Task Line_IsMappedAndCached()
+    public async Task Lines_AreMappedAndCached()
     {
-        var first = await _provider.GetLineAsync("VKT:Line:54");
-        var second = await _provider.GetLineAsync("VKT:Line:54");
+        var first = await _provider.GetLinesAsync();
+        var second = await _provider.GetLinesAsync();
 
         Assert.Equal(
-            new LineReferenceDto("VKT:Line:54", "54", "Kaldnes-Tønsberg-Skallev", "bus", "Tide avd. Vestfold"),
-            first);
+            new LineDto("VKT:Line:54", "54", "Kaldnes-Skallev", "bus", "VKT", "Tide avd. Vestfold"),
+            first!["VKT:Line:54"]);
+        Assert.Equal(new LineDto("KOL:Line:8_100", "100", null, "bus", null, null), first["KOL:Line:8_100"]);
         Assert.Same(first, second);
-        Assert.Contains("VKT:Line:54", Assert.Single(_handler.RequestBodies));
+        Assert.Single(_handler.RequestBodies);
+    }
+
+    [Fact]
+    public async Task StopNames_AreFetchedTogetherAndUnknownStopsOnlyOnce()
+    {
+        _json = """
+            {"data":{"quays":[{"id":"NSR:Quay:1","name":"Moa"},null],
+            "stopPlaces":[{"id":"NSR:StopPlace:3","name":"Halden stasjon"}]}}
+            """;
+        string[] ids = ["NSR:Quay:1", "NSR:Quay:2", "NSR:StopPlace:3"];
+
+        await _provider.GetStopNamesAsync(ids);
+        var names = await _provider.GetStopNamesAsync(ids);
+
+        Assert.Equal(2, names.Count);
+        Assert.Equal("Moa", names["NSR:Quay:1"]);
+        Assert.Equal("Halden stasjon", names["NSR:StopPlace:3"]);
+        Assert.Single(_handler.RequestBodies);
+    }
+
+    [Fact]
+    public async Task LinesOfTrips_AreFetchedTogetherAndUnknownTripsOnlyOnce()
+    {
+        _json = """
+            {"data":{"trip0":{"id":"ATB:ServiceJourney:1","line":{"id":"ATB:Line:2_13"}},"trip1":null}}
+            """;
+        string[] ids = ["ATB:ServiceJourney:1", "ATB:ServiceJourney:2"];
+
+        await _provider.GetTripLineIdsAsync(ids);
+        var lineIds = await _provider.GetTripLineIdsAsync(ids);
+
+        Assert.Equal(new KeyValuePair<string, string>(ids[0], "ATB:Line:2_13"), Assert.Single(lineIds));
+        var request = Assert.Single(_handler.RequestBodies);
+        Assert.Contains("trip1: serviceJourney(id: $id1)", request);
+        Assert.Contains("\"id1\":\"ATB:ServiceJourney:2\"", request);
     }
 
     [Fact]
@@ -63,23 +101,24 @@ public sealed class EnturTransitReferenceProviderTests
     }
 
     [Theory]
-    [InlineData("""{"data":{"line":null}}""")]
+    [InlineData("""{"data":null}""")]
     [InlineData("""{"errors":[{"message":"bad query"}]}""")]
     [InlineData("not json")]
     public async Task UnusableAnswer_ReturnsNull(string json)
     {
         _json = json;
 
-        Assert.Null(await _provider.GetLineAsync("VKT:Line:54"));
+        Assert.Null(await _provider.GetLinesAsync());
+        Assert.Empty(await _provider.GetStopNamesAsync(["NSR:Quay:1"]));
     }
 
     [Fact]
     public async Task Outage_IsNotCached()
     {
         _handler.StatusCode = HttpStatusCode.ServiceUnavailable;
-        Assert.Null(await _provider.GetLineAsync("VKT:Line:54"));
+        Assert.Null(await _provider.GetLinesAsync());
 
         _handler.StatusCode = HttpStatusCode.OK;
-        Assert.NotNull(await _provider.GetLineAsync("VKT:Line:54"));
+        Assert.NotNull(await _provider.GetLinesAsync());
     }
 }

@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { TripProgress, UpcomingStop } from '@/shared/api/types';
 import { StatusMessage } from '@/shared/ui/StatusMessage';
 import { tripProgressQuery } from '../api/vehicleQueries';
+import { describeDelay } from '../lib/units';
 import { DelayText } from './DelayText';
 
 interface TripProgressSectionProps {
@@ -62,19 +63,19 @@ function StopRow({ stop }: { stop: UpcomingStop }) {
   const formatTime = (value: string) =>
     format.dateTime(new Date(value), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-  const planned = formatTime(stop.plannedArrivalUtc);
-  const estimated = formatTime(stop.estimatedArrivalUtc);
+  const delaySeconds = (Date.parse(stop.estimatedArrivalUtc) - Date.parse(stop.plannedArrivalUtc)) / 1000;
+  const isOnTime = describeDelay(delaySeconds).kind === 'onTime';
 
   return (
     <li className="flex justify-between gap-4 py-2">
-      <span className="min-w-0 wrap-anywhere">{stop.stopName ?? stop.stopId}</span>
+      <span className="min-w-0 wrap-anywhere">{stop.stopName ?? t('unknownStop')}</span>
       <span className="shrink-0 tabular-nums">
         {stop.isSkipped ? (
           <span className="text-danger">{t('skipped')}</span>
         ) : (
           <>
-            {planned !== estimated && <s className="mr-2 text-muted">{planned}</s>}
-            <time dateTime={stop.estimatedArrivalUtc}>{estimated}</time>
+            {!isOnTime && <s className="mr-2 text-muted">{formatTime(stop.plannedArrivalUtc)}</s>}
+            <time dateTime={stop.estimatedArrivalUtc}>{formatTime(stop.estimatedArrivalUtc)}</time>
           </>
         )}
       </span>
