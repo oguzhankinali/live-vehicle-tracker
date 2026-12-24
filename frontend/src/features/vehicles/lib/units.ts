@@ -12,13 +12,19 @@ export const toCompassPoint = (degrees: number) =>
 
 export type Delay = { kind: 'onTime' } | { kind: 'late' | 'early'; minutes: number };
 
+const toWholeMinutes = (seconds: number) => Math.trunc(seconds / SECONDS_PER_MINUTE);
+
 /** Deviations of less than a minute count as on time. */
 export function describeDelay(delaySeconds: number): Delay {
-  const minutes = Math.floor(Math.abs(delaySeconds) / SECONDS_PER_MINUTE);
+  const minutes = toWholeMinutes(delaySeconds);
 
   if (minutes === 0) {
     return { kind: 'onTime' };
   }
 
-  return { kind: delaySeconds > 0 ? 'late' : 'early', minutes };
+  return { kind: minutes > 0 ? 'late' : 'early', minutes: Math.abs(minutes) };
 }
+
+/** The arrival time to show. It differs from the planned time by exactly the minutes of describeDelay. */
+export const toShownArrival = (plannedArrivalUtc: string, delaySeconds: number) =>
+  new Date(Date.parse(plannedArrivalUtc) + toWholeMinutes(delaySeconds) * SECONDS_PER_MINUTE * 1000);

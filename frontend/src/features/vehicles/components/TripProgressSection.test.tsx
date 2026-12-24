@@ -47,8 +47,8 @@ test('shows the delay and the estimated arrival in Norwegian time', async () => 
   expect(screen.getByText('3 min late')).toBeTruthy();
   expect(screen.getByText('13:00').tagName).toBe('S');
   expect(screen.getByText('13:03')).toBeTruthy();
-  expect(screen.getByText('13:04').tagName).toBe('TIME');
-  expect(screen.queryByText('13:05')).toBeNull();
+  // 20 seconds early still counts as on time, so the planned minute is shown.
+  expect(screen.getByText('13:05').tagName).toBe('TIME');
   expect(requestedDate).toBe('2026-12-23');
 });
 
