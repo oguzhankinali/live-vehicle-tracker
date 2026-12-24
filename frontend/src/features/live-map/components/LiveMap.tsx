@@ -3,7 +3,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibregl from 'maplibre-gl';
 import { useState } from 'react';
-import Map, { NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
+import Map, { AttributionControl, NavigationControl, type MapLayerMouseEvent } from 'react-map-gl/maplibre';
 import { INITIAL_VIEW, MAP_STYLE } from '../config/mapStyle';
 import type { MapPosition, MapVehicle, VehicleProperties } from '../lib/geoJson';
 import { MapFocus } from './MapFocus';
@@ -40,6 +40,7 @@ export function LiveMap({ vehicles, selectedVehicle, trail, focus, onSelect }: L
       mapLib={maplibregl}
       mapStyle={MAP_STYLE}
       initialViewState={INITIAL_VIEW}
+      attributionControl={false}
       cursor={isOverVehicle ? 'pointer' : 'grab'}
       interactiveLayerIds={INTERACTIVE_LAYERS}
       onClick={handleClick}
@@ -47,6 +48,8 @@ export function LiveMap({ vehicles, selectedVehicle, trail, focus, onSelect }: L
       onMouseLeave={() => setIsOverVehicle(false)}
     >
       <NavigationControl position="top-left" showCompass={false} />
+      {/* The vehicle panel covers the default corner, and the attribution always has to be visible. */}
+      <AttributionControl position="top-left" />
       <VehicleLayer vehicles={vehicles} />
       {trail && <TrailLayer trail={trail} />}
       {selectedVehicle && <SelectedVehicleLayer vehicle={selectedVehicle} />}
