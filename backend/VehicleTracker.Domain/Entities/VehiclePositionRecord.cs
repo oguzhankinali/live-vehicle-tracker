@@ -10,9 +10,16 @@ public class VehiclePositionRecord
     public string? VehicleLabel { get; set; }
 
     public string? TripId { get; set; }
+
+    /// <summary>
+    /// The day the trip belongs to, which is yesterday for a trip that runs past midnight. Only known
+    /// for live positions; it is not stored with the history.
+    /// </summary>
+    public DateOnly? ServiceDate { get; set; }
+
     public string? RouteId { get; set; }
 
-    // bigint / uint32 uyumu için long?
+    // The feed uses uint32, which PostgreSQL can only hold as bigint.
     public long? DirectionId { get; set; }
 
     public double Latitude { get; set; }

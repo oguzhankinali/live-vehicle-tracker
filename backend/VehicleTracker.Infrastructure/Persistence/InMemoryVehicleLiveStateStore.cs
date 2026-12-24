@@ -8,15 +8,7 @@ public sealed class InMemoryVehicleLiveStateStore : IVehicleLiveStateStore
 {
     private readonly ConcurrentDictionary<string, VehiclePositionRecord> _latestByVehicle = new();
 
-    public IReadOnlyList<VehiclePositionRecord> GetAllLatest()
-    {
-        return _latestByVehicle.Values.ToList();
-    }
-
-    public VehiclePositionRecord? GetLatestByVehicleId(string vehicleId)
-    {
-        return _latestByVehicle.TryGetValue(vehicleId, out var record) ? record : null;
-    }
+    public IReadOnlyList<VehiclePositionRecord> GetAllLatest() => _latestByVehicle.Values.ToList();
 
     public void Update(IReadOnlyList<VehiclePositionRecord> freshRecords)
     {
@@ -31,13 +23,12 @@ public sealed class InMemoryVehicleLiveStateStore : IVehicleLiveStateStore
 
     public void PruneStaleVehicles(DateTime thresholdUtc)
     {
-        var collection = (ICollection<KeyValuePair<string, VehiclePositionRecord>>)_latestByVehicle;
-        
-        foreach (var kvp in _latestByVehicle)
+        foreach (var entry in _latestByVehicle)
         {
-            if (kvp.Value.Timestamp < thresholdUtc)
+            if (entry.Value.Timestamp < thresholdUtc)
             {
-                collection.Remove(kvp);
+                // Removes the pair only if it is unchanged, so a concurrent update is never lost.
+                _latestByVehicle.TryRemove(entry);
             }
         }
     }

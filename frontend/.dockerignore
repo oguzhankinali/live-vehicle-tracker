@@ -1,5 +1,11 @@
 node_modules
 .next
 .git
-.env.local
+.env*
+!.env.example
+.vscode
+e2e
+playwright-report
+test-results
+*.tsbuildinfo
 npm-debug.log*

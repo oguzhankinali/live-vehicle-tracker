@@ -1,139 +1,128 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.OpenApi;
 using VehicleTracker.Application.Common.Interfaces;
 using VehicleTracker.WebApi.ExceptionHandling;
-using VehicleTracker.WebApi.Services;
+using VehicleTracker.WebApi.HealthChecks;
+using VehicleTracker.WebApi.Hubs;
+using VehicleTracker.WebApi.Localization;
+using VehicleTracker.WebApi.Validation;
 
 namespace VehicleTracker.WebApi.Configuration;
 
 public static class WebApiExtensions
 {
+    private const string ApiTitle = "Live Vehicle Tracker API";
+    private const string ApiVersion = "v1";
+    private const string SwaggerEnabledKey = "Swagger:Enabled";
+    private const string RequestLimitKey = "RateLimiting:RequestsPerMinute";
+    private const int MaxHubMessageBytes = 32 * 1024;
+
+    // Longer than DbWriterWorker's drain timeout and shorter than stop_grace_period in docker-compose.yml.
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(40);
+
     public static IServiceCollection AddWebApiServices(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddControllers();
+        services.Configure<HostOptions>(options => options.ShutdownTimeout = ShutdownTimeout);
 
-        // Standart API hata yanitlari
+        services.AddControllers(options => options.Filters.Add<RequestValidationFilter>())
+            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        services.AddResponseCompression();
+        services.AddLocalization();
         services.AddProblemDetails();
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         services.AddEndpointsApiExplorer();
-
         services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("v1", new OpenApiInfo
-            {
-                Title = "Live Vehicle Tracker API",
-                Version = "v1",
-                Description = "Entur GTFS-Realtime Canli Arac Takip Platformu"
-            });
+            options.SwaggerDoc(ApiVersion, new OpenApiInfo { Title = ApiTitle, Version = ApiVersion });
+            options.SupportNonNullableReferenceTypes();
+            options.DescribeAllParametersInCamelCase();
+            // Without this a nullable enum loses its "nullable" flag.
+            options.UseAllOfToExtendReferenceSchemas();
+            options.SchemaFilter<RequireResponsePropertiesFilter>();
         });
 
-        var allowedOrigins = GetAllowedOrigins(configuration);
+        services.AddAppHealthChecks();
 
-        services.AddCors(options =>
-        {
-            options.AddDefaultPolicy(policy =>
-            {
-                policy.WithOrigins(allowedOrigins)
-                      .AllowAnyHeader()
-                      .AllowAnyMethod()
-                      .AllowCredentials();
-            });
-        });
+        services.AddCors(options => options.AddDefaultPolicy(policy => policy
+            .WithOrigins(configuration.GetAllowedOrigins())
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()));
 
-        services.AddSignalR(options =>
-        {
-            options.MaximumReceiveMessageSize = 32768;
-            options.StreamBufferCapacity = 10;
-        });
+        services.AddRequestLimit(configuration);
 
-        services.AddSingleton<SignalRVehiclePublisher>();
-
-        services.AddSingleton<IVehiclePublisher>(provider =>
-            provider.GetRequiredService<SignalRVehiclePublisher>());
-        services.AddSingleton<IVehicleClientRegistry>(provider =>
-            provider.GetRequiredService<SignalRVehiclePublisher>());
+        services.AddSignalR(options => options.MaximumReceiveMessageSize = MaxHubMessageBytes)
+            .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        services.AddSingleton<SignalRPublisher>();
+        services.AddSingleton<IVehiclePublisher>(provider => provider.GetRequiredService<SignalRPublisher>());
+        services.AddSingleton<IServiceAlertPublisher>(provider => provider.GetRequiredService<SignalRPublisher>());
+        services.AddSingleton<IHubClientRegistry>(provider => provider.GetRequiredService<SignalRPublisher>());
 
         return services;
     }
 
-    public static WebApplication UseWebApiMiddleware(
-        this WebApplication app)
+    public static WebApplication UseWebApiMiddleware(this WebApplication app)
     {
-        // Beklenmeyen API hatalarini merkezi olarak ele al.
+        // Runs before the exception handler so that error responses are localized too.
+        app.UseRequestLocalization(options => options
+            .SetDefaultCulture(SupportedCultures.Default)
+            .AddSupportedCultures(SupportedCultures.All)
+            .AddSupportedUICultures(SupportedCultures.All));
+
         app.UseExceptionHandler();
-
-        var allowedOrigins = GetAllowedOrigins(app.Configuration);
-
+        app.UseResponseCompression();
         app.UseCors();
+        app.UseRateLimiter();
+        app.UseWebSockets(CreateWebSocketOptions(app.Configuration));
 
-        var webSocketOptions = new WebSocketOptions();
-
-        foreach (var origin in allowedOrigins)
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>(SwaggerEnabledKey))
         {
-            webSocketOptions.AllowedOrigins.Add(origin);
-        }
-
-        app.UseWebSockets(webSocketOptions);
-
-        var swaggerEnabled =
-            app.Environment.IsDevelopment() ||
-            app.Configuration.GetValue<bool>("Swagger:Enabled");
-
-        if (swaggerEnabled)
-        {
-            app.UseSwagger(options =>
-            {
-                options.OpenApiVersion =
-                    OpenApiSpecVersion.OpenApi3_0;
-            });
-
-            app.UseSwaggerUI(options =>
-            {
-                options.SwaggerEndpoint(
-                    "/swagger/v1/swagger.json",
-                    "Live Vehicle Tracker API v1");
-
-                options.RoutePrefix = "swagger";
-            });
-
-            app.MapGet("/", () => Results.Redirect("/swagger"))
-                .ExcludeFromDescription();
+            app.UseSwagger();
+            app.UseSwaggerUI(options => options.SwaggerEndpoint($"/swagger/{ApiVersion}/swagger.json", ApiTitle));
+            app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
         }
 
         return app;
     }
 
-    private static string[] GetAllowedOrigins(
-        IConfiguration configuration)
+    /// <summary>Keeps one client from using up the server or the request quota at Entur.</summary>
+    private static void AddRequestLimit(this IServiceCollection services, IConfiguration configuration)
     {
-        var allowedOrigins = configuration
-            .GetSection("Cors:AllowedOrigins")
-            .Get<string[]>();
+        var requestsPerMinute = configuration.GetValue<int>(RequestLimitKey);
 
-        if (allowedOrigins is null || allowedOrigins.Length == 0)
+        if (requestsPerMinute <= 0)
         {
-            throw new InvalidOperationException(
-                "Cors:AllowedOrigins must contain at least one trusted origin.");
+            throw new InvalidOperationException($"{RequestLimitKey} must be greater than zero.");
         }
 
-        foreach (var origin in allowedOrigins)
+        services.AddRateLimiter(options =>
         {
-            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) ||
-                (uri.Scheme != Uri.UriSchemeHttp &&
-                 uri.Scheme != Uri.UriSchemeHttps) ||
-                uri.AbsolutePath != "/" ||
-                !string.IsNullOrEmpty(uri.Query) ||
-                !string.IsNullOrEmpty(uri.Fragment) ||
-                !string.IsNullOrEmpty(uri.UserInfo) ||
-                origin != uri.GetLeftPart(UriPartial.Authority))
-            {
-                throw new InvalidOperationException(
-                    "Cors:AllowedOrigins contains an invalid origin.");
-            }
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = requestsPerMinute,
+                        Window = TimeSpan.FromMinutes(1)
+                    }));
+        });
+    }
+
+    // CORS does not apply to WebSocket handshakes, so the origins are checked here as well.
+    private static WebSocketOptions CreateWebSocketOptions(IConfiguration configuration)
+    {
+        var options = new WebSocketOptions();
+
+        foreach (var origin in configuration.GetAllowedOrigins())
+        {
+            options.AllowedOrigins.Add(origin);
         }
 
-        return allowedOrigins;
+        return options;
     }
 }

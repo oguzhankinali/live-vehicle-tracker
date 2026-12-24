@@ -1,93 +1,43 @@
-import { describe, expect, it } from 'vitest';
-import { matchesFilter } from './matchesFilter';
-import type { VehiclePositionRecord } from '../types/vehicle';
+import { expect, test } from 'vitest';
+import { createLine, createVehicle } from '@/test/fixtures';
+import { EMPTY_FILTER, matchesFilter } from './matchesFilter';
 
-const vehicles = [
-    {
-        feedEntityId: 'entity-1',
-        vehicleId: '1001',
-        vehicleLabel: 'Local Bus',
-        routeId: 'VKT:Line:54',
-        latitude: 59.9,
-        longitude: 10.7,
-        timestamp: '2026-11-16T12:00:00Z',
-        receivedAtUtc: '2026-11-16T12:00:02Z',
-    },
-    {
-        feedEntityId: 'entity-2',
-        vehicleId: '1002',
-        vehicleLabel: 'City Bus',
-        routeId: 'VKT:Line:54',
-        latitude: 59.8,
-        longitude: 10.6,
-        timestamp: '2026-11-16T12:00:00Z',
-        receivedAtUtc: '2026-11-16T12:00:02Z',
-    },
-    {
-        feedEntityId: 'entity-3',
-        vehicleId: '1003',
-        vehicleLabel: 'Airport Express',
-        routeId: 'VKT:Line:20',
-        latitude: 59.7,
-        longitude: 10.5,
-        timestamp: '2026-11-16T12:00:00Z',
-        receivedAtUtc: '2026-11-16T12:00:02Z',
-    },
-] satisfies VehiclePositionRecord[];
+const line = createLine({ id: 'NOR:Line:12_54', publicCode: '54', name: 'Bodø - Ålesund', authority: 'Nordland' });
+const vehicle = createVehicle({ vehicleId: '71001', vehicleLabel: 'Express', routeId: line.id });
 
-function filterVehicles(search: string, route: string) {
-    return vehicles
-        .filter((vehicle) => matchesFilter(vehicle, search, route))
-        .map((vehicle) => vehicle.vehicleId);
-}
+// The same cases as VehicleFilterTests.cs in the backend.
+test.each([
+  ['', '', true],
+  ['  ', '  ', true],
+  ['NOR:Line:12_54', '', true],
+  [' nor:line:12_54 ', '', true],
+  ['54', '', true],
+  ['5', '', false],
+  ['NOR:Line:12', '', false],
+  ['', '5', true],
+  ['', '4', false],
+  ['', 'bodo', true],
+  ['', 'ÅLESUND', true],
+  ['', 'alesund', true],
+  ['', 'nordland 54', true],
+  ['', 'nordland 99', false],
+  ['', '10', false],
+  ['', '7100', true],
+  ['', 'express', true],
+  ['', 'missing', false],
+  ['54', 'missing', false],
+  ['99', '7100', false],
+])('route "%s" and search "%s" match: %s', (route, search, expected) => {
+  expect(matchesFilter(vehicle, line, { ...EMPTY_FILTER, route, search })).toBe(expected);
+});
 
-describe('matchesFilter', () => {
-    it('returns all vehicles when filters are empty', () => {
-        expect(filterVehicles('', '')).toEqual([
-            '1001',
-            '1002',
-            '1003',
-        ]);
-    });
+test('without line names the identifiers still match', () => {
+  expect(matchesFilter(vehicle, undefined, { ...EMPTY_FILTER, route: line.id, search: '71001' })).toBe(true);
+  expect(matchesFilter(vehicle, undefined, { ...EMPTY_FILTER, route: '54' })).toBe(false);
+});
 
-    it('searches by vehicle ID', () => {
-        expect(filterVehicles('1001', '')).toEqual(['1001']);
-    });
-
-    it('searches by vehicle label', () => {
-        expect(filterVehicles('EXPRESS', '')).toEqual(['1003']);
-    });
-
-    it('includes route ID in general search', () => {
-        expect(filterVehicles('line:54', '')).toEqual([
-            '1001',
-            '1002',
-        ]);
-    });
-
-    it('supports partial route filtering', () => {
-        expect(filterVehicles('', '54')).toEqual([
-            '1001',
-            '1002',
-        ]);
-    });
-
-    it('combines search and route filters', () => {
-        expect(filterVehicles('1002', '54')).toEqual(['1002']);
-    });
-
-    it('matches without case sensitivity', () => {
-        expect(filterVehicles('airport', '')).toEqual(['1003']);
-
-        expect(filterVehicles('', 'vkt:LINE:54')).toEqual([
-            '1001',
-            '1002',
-        ]);
-    });
-
-    it('ignores surrounding whitespace', () => {
-        expect(filterVehicles(' 1001 ', ' 54 ')).toEqual([
-            '1001',
-        ]);
-    });
+test('the kind of transport has to match', () => {
+  expect(matchesFilter(vehicle, line, { ...EMPTY_FILTER, mode: 'bus' })).toBe(true);
+  expect(matchesFilter(vehicle, line, { ...EMPTY_FILTER, mode: 'rail' })).toBe(false);
+  expect(matchesFilter(vehicle, undefined, { ...EMPTY_FILTER, mode: 'bus' })).toBe(false);
 });

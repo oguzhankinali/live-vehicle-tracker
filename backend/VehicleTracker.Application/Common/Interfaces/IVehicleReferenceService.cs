@@ -5,8 +5,6 @@ namespace VehicleTracker.Application.Common.Interfaces;
 public interface IVehicleReferenceService
 {
     Task<VehicleReferenceDto> GetAsync(
-        string? routeId,
-        string? stopId,
-        string? tripId,
+        VehicleReferenceRequest request,
         CancellationToken cancellationToken = default);
 }

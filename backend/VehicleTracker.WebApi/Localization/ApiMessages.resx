@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="VALIDATION_FAILED" xml:space="preserve"><value>The request is not valid.</value></data>
+  <data name="UNEXPECTED_ERROR" xml:space="preserve"><value>An unexpected server error occurred.</value></data>
+  <data name="INVALID_PAGE" xml:space="preserve"><value>Page must be greater than zero.</value></data>
+  <data name="INVALID_PAGE_SIZE" xml:space="preserve"><value>Page size must be between 1 and 500.</value></data>
+  <data name="PAGE_OFFSET_TOO_LARGE" xml:space="preserve"><value>The requested page is too large.</value></data>
+  <data name="START_TIME_IN_FUTURE" xml:space="preserve"><value>The start time cannot be in the future.</value></data>
+  <data name="START_TIME_AFTER_END" xml:space="preserve"><value>The start time cannot be later than the end time.</value></data>
+  <data name="REFERENCE_ID_REQUIRED" xml:space="preserve"><value>At least one of stopId or tripId is required.</value></data>
+  <data name="INVALID_REFERENCE_ID" xml:space="preserve"><value>The stop or trip identifier is not valid.</value></data>
+  <data name="SEARCH_TERM_TOO_LONG" xml:space="preserve"><value>A search term can have at most 100 characters.</value></data>
+</root>

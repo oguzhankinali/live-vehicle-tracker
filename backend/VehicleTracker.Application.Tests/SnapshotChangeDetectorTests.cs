@@ -43,11 +43,10 @@ public class SnapshotChangeDetectorTests
         var detector = new SnapshotChangeDetector();
         var observedAt = Now.AddSeconds(-5);
 
-        // 1. Poll: Kayıt candidate olarak seçildi ama DB yazımı başarısız oldu (Acknowledge çağrılmadı)
+        // The first batch is never acknowledged, as if queueing it had failed.
         var result1 = detector.Detect(Feed("SHA_1", Now, Record("e1", observedAt)), Retention);
         Assert.Single(result1.Accepted);
 
-        // 2. Poll: Veri kaybı olmaması için aynı SHA tekrar kabul edilmeli!
         var result2 = detector.Detect(Feed("SHA_1", Now, Record("e1", observedAt)), Retention);
         Assert.Single(result2.Accepted);
     }
@@ -59,9 +58,8 @@ public class SnapshotChangeDetectorTests
         var observedAt = Now.AddSeconds(-5);
 
         var result1 = detector.Detect(Feed("SHA_1", Now, Record("e1", observedAt)), Retention);
-        detector.Acknowledge(result1.Accepted, "SHA_1"); // DB'ye başarıyla yazıldı
+        detector.Acknowledge(result1.Accepted, "SHA_1");
 
-        // 2. Poll: Artık yazıldığı onaylandı, tekrar yazılmamalı
         var result2 = detector.Detect(Feed("SHA_2", Now.AddSeconds(3), Record("e1", observedAt)), Retention);
         Assert.Empty(result2.Accepted);
         Assert.Equal(1, result2.SkippedNotNewer);
@@ -105,5 +103,5 @@ public class SnapshotChangeDetectorTests
 
         Assert.Equal(SnapshotDisposition.DuplicatePayload, result2.Disposition);
         Assert.Empty(result2.Accepted);
-    }   
+    }
 }

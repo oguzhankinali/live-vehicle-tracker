@@ -1,0 +1,173 @@
+{
+  "app": {
+    "title": "Canlı Araç Takibi",
+    "description": "Norveç toplu taşıma araçlarının canlı konumları, gecikmeleri ve servis uyarıları",
+    "loading": "Yükleniyor...",
+    "retry": "Tekrar dene",
+    "close": "Kapat",
+    "panels": "Paneller"
+  },
+  "notFound": {
+    "title": "Aradığınız sayfa bulunamadı.",
+    "back": "Haritaya dön"
+  },
+  "connection": {
+    "connected": "Canlı",
+    "connecting": "Bağlanıyor",
+    "reconnecting": "Yeniden bağlanıyor",
+    "disconnected": "Bağlantı yok"
+  },
+  "map": {
+    "label": "Araç haritası",
+    "loading": "Araç konumları yükleniyor...",
+    "error": "Araç konumları alınamadı. Yeniden deneniyor.",
+    "empty": "Şu anda konum bildiren araç yok.",
+    "noMatch": "Filtreye uyan araç yok.",
+    "filtered": "Filtre açık: {total, number} araçtan {matches, number} tanesi",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "attribution": "Harita kaynağını göster veya gizle"
+  },
+  "transport": {
+    "mode": {
+      "bus": "Otobüs",
+      "coach": "Şehirlerarası otobüs",
+      "rail": "Tren",
+      "metro": "Metro",
+      "tram": "Tramvay",
+      "water": "Feribot",
+      "air": "Uçak",
+      "taxi": "Taksi",
+      "cableway": "Teleferik"
+    }
+  },
+  "vehicles": {
+    "tab": "Araçlar",
+    "search": "Ara",
+    "searchPlaceholder": "Hat no, güzergâh, işletme veya araç no",
+    "mode": "Araç türü",
+    "anyMode": "Tüm türler",
+    "removeRoute": "Hat filtresini kaldır",
+    "clear": "Filtreyi temizle",
+    "count": "{total, number} araç",
+    "filteredCount": "{total, number} araçtan {matches, number} tanesi",
+    "listLimit": "{total, number} hattın ilk {limit, number} tanesi listeleniyor.",
+    "showMore": "Daha fazla hat göster",
+    "noMatch": "Filtreye uyan araç yok.",
+    "noLine": "Hat bilgisi yok",
+    "lineNumber": "Hat {code}",
+    "vehicleNumber": "Araç {number}",
+    "outOfService": "Yolcu taşımıyor"
+  },
+  "vehicle": {
+    "views": "Araç görünümü",
+    "details": "Ayrıntılar",
+    "history": "Konum geçmişi",
+    "operator": "Taşıyıcı firma",
+    "trip": "Sefer",
+    "stop": "Durak",
+    "speed": "Hız",
+    "speedValue": "{value, number} km/sa",
+    "bearing": "Yön",
+    "bearingValue": {
+      "n": "Kuzey",
+      "ne": "Kuzeydoğu",
+      "e": "Doğu",
+      "se": "Güneydoğu",
+      "s": "Güney",
+      "sw": "Güneybatı",
+      "w": "Batı",
+      "nw": "Kuzeybatı"
+    },
+    "status": "Durum",
+    "occupancy": "Doluluk",
+    "lastUpdate": "Son konum",
+    "stale": "{minutes, number} dakikadır yeni konum gelmedi. Araç artık başka bir yerde olabilir.",
+    "statusValue": {
+      "IncomingAt": "Durağa yaklaşıyor",
+      "StoppedAt": "Durakta bekliyor",
+      "InTransitTo": "Durağa gidiyor"
+    },
+    "occupancyValue": {
+      "Empty": "Boş",
+      "ManySeatsAvailable": "Çok sayıda koltuk var",
+      "FewSeatsAvailable": "Az sayıda koltuk var",
+      "StandingRoomOnly": "Yalnızca ayakta yer var",
+      "CrushedStandingRoomOnly": "Çok kalabalık",
+      "Full": "Dolu",
+      "NotAcceptingPassengers": "Yolcu almıyor",
+      "NotBoardable": "Binişe kapalı"
+    },
+    "about": "Araç bilgileri",
+    "showLine": "Bu hattaki tüm araçları göster",
+    "mode": "Araç türü"
+  },
+  "trip": {
+    "title": "Gecikme ve sıradaki duraklar",
+    "loading": "Sefer bilgisi yükleniyor...",
+    "error": "Sefer bilgisi alınamadı.",
+    "empty": "Bu sefer için gecikme bilgisi yayınlanmıyor.",
+    "finished": "Sırada durak yok.",
+    "cancelled": "Sefer iptal edildi.",
+    "skipped": "Durmayacak",
+    "onTime": "Zamanında",
+    "late": "{minutes, number} dk geç",
+    "early": "{minutes, number} dk erken",
+    "timeZone": "Saatler Norveç yerel saatidir.",
+    "unknownStop": "Adı bilinmeyen durak"
+  },
+  "history": {
+    "range": "Zaman aralığı",
+    "30m": "30 dk",
+    "1h": "1 saat",
+    "3h": "3 saat",
+    "time": "Zaman",
+    "speed": "Hız (km/sa)",
+    "position": "Konum",
+    "loading": "Konum geçmişi yükleniyor...",
+    "error": "Konum geçmişi alınamadı.",
+    "empty": "Bu aralıkta kayıtlı konum yok.",
+    "page": "Sayfa {page, number} / {totalPages, number}",
+    "count": "{count, number} kayıt",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "trailStart": "Başlangıç",
+    "trailEnd": "Son konum"
+  },
+  "alerts": {
+    "tab": "Uyarılar",
+    "search": "Uyarılarda ara",
+    "searchPlaceholder": "Hat, durak veya metin",
+    "loading": "Uyarılar yükleniyor...",
+    "error": "Uyarılar alınamadı.",
+    "empty": "Etkin servis uyarısı yok.",
+    "noMatch": "Aramaya uyan uyarı yok.",
+    "count": "{count, number} etkin uyarı",
+    "related": "Bu aracı etkileyen uyarılar",
+    "lines": "Hatlar",
+    "stops": "Duraklar",
+    "more": "ve {count, number} tane daha",
+    "since": "{start} tarihinden beri",
+    "until": "{end} tarihine kadar",
+    "period": "{start} - {end}",
+    "link": "Operatörün sayfası",
+    "untitled": "Başlıksız uyarı"
+  },
+  "system": {
+    "title": "Sistem durumu",
+    "description": "Veri akışı ve sunucu ölçümleri, 5 saniyede bir yenilenir.",
+    "loading": "Sistem durumu yükleniyor...",
+    "error": "Sistem durumu alınamadı.",
+    "empty": "Henüz başarılı bir okuma yapılmadı.",
+    "health": "Veri akışı",
+    "healthy": "Güncel",
+    "delayed": "Gecikmeli",
+    "lastPoll": "Son başarılı okuma",
+    "recordsLastHour": "Son 1 saatte yazılan kayıt",
+    "totalRecords": "Toplam yazılan kayıt",
+    "failedPolls": "Başarısız okuma",
+    "connectedClients": "Bağlı istemci",
+    "uptime": "Çalışma süresi",
+    "uptimeValue": "{hours, number} sa {minutes, number} dk {seconds, number} sn"
+  }
+}

@@ -1,15 +1,13 @@
+using VehicleTracker.Application;
 using VehicleTracker.Infrastructure;
-using VehicleTracker.Infrastructure.Initialization;
+using VehicleTracker.Infrastructure.Persistence;
 using VehicleTracker.WebApi.Configuration;
+using VehicleTracker.WebApi.HealthChecks;
 using VehicleTracker.WebApi.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<HostOptions>(options =>
-{
-    options.ShutdownTimeout = TimeSpan.FromSeconds(40);
-});
-
+builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddWebApiServices(builder.Configuration);
 
@@ -18,8 +16,8 @@ var app = builder.Build();
 await app.Services.InitializeDatabaseAsync();
 
 app.UseWebApiMiddleware();
-
 app.MapControllers();
-app.MapHub<VehicleHub>("/hubs/vehicles");
+app.MapAppHealthChecks();
+app.MapHub<VehicleHub>(VehicleHub.Path);
 
 app.Run();

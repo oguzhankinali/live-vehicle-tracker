@@ -1,19 +1,17 @@
-
 services:
   timescaledb:
     image: timescale/timescaledb-ha:pg16
-    container_name: vehicle-tracker-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-VehicleTrackerDb}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - timescale_data:/home/postgres/pgdata/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d VehicleTrackerDb"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -22,7 +20,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: vehicle-tracker-backend
     restart: unless-stopped
     stop_grace_period: 50s
     depends_on:
@@ -32,21 +29,23 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:5086
       - ConnectionStrings__DefaultConnection=Host=timescaledb;Port=5432;Database=${POSTGRES_DB:-VehicleTrackerDb};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - Cors__AllowedOrigins__0=http://localhost:${FRONTEND_PORT:-3000}
+      - Cors__AllowedOrigins__1=http://127.0.0.1:${FRONTEND_PORT:-3000}
+      - Swagger__Enabled=${SWAGGER_ENABLED:-false}
     ports:
-      - "5086:5086"
+      - "127.0.0.1:${BACKEND_PORT:-5086}:5086"
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        - NEXT_PUBLIC_API_URL=http://localhost:5086
-    container_name: vehicle-tracker-frontend
+        - NEXT_PUBLIC_API_URL=http://localhost:${BACKEND_PORT:-5086}
     restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
 
 volumes:
   timescale_data:

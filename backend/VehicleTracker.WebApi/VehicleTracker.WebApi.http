@@ -1,6 +1,18 @@
-@VehicleTracker.WebApi_HostAddress = http://localhost:5086
+@host = http://localhost:5086
 
-GET {{VehicleTracker.WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/health/ready
 
 ###
+GET {{host}}/api/lines
+
+###
+GET {{host}}/api/vehicles/latest?search=atb%2013
+
+###
+GET {{host}}/api/vehicles/latest?route=ATB:Line:2_13
+
+###
+GET {{host}}/api/alerts
+
+###
+GET {{host}}/api/system/status

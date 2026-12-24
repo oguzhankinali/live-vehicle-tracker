@@ -1,87 +1,40 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using VehicleTracker.Application.Common.Validation;
+using Microsoft.Extensions.Localization;
+using VehicleTracker.WebApi.Localization;
 
 namespace VehicleTracker.WebApi.ExceptionHandling;
 
-public sealed class GlobalExceptionHandler : IExceptionHandler
+/// <summary>Logs unexpected errors and answers with a generic message that leaks no details.</summary>
+public sealed class GlobalExceptionHandler(
+    IProblemDetailsService problemDetailsService,
+    IStringLocalizer<ApiMessages> localizer,
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    private readonly ILogger<GlobalExceptionHandler> _logger;
-
-    public GlobalExceptionHandler(
-        ILogger<GlobalExceptionHandler> logger)
-    {
-        _logger = logger;
-    }
-
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var isBadRequest = exception is VehicleValidationException;
-
-        var statusCode = isBadRequest
-            ? StatusCodes.Status400BadRequest
-            : StatusCodes.Status500InternalServerError;
-
-        if (!isBadRequest)
+        if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
         {
-            _logger.LogError(
-                exception,
-                "Beklenmeyen API hatasi. Path: {Path}",
-                httpContext.Request.Path);
+            httpContext.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+            return true;
         }
 
-        var detail = isBadRequest
-            ? exception.Message
-            : "An unexpected server error occurred.";
+        logger.LogError(exception, "Unhandled exception for {Path}.", httpContext.Request.Path);
 
-        if (exception is VehicleValidationException validationException)
+        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+        return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
-            detail = ValidationErrorMessages.GetMessage(
-                validationException.Code,
-                httpContext.Request.Headers.AcceptLanguage.ToString());
-        }
-
-        var problem = new ProblemDetails
-        {
-            Status = statusCode,
-            Title = isBadRequest
-                ? "Bad Request"
-                : "Internal Server Error",
-            Detail = detail,
-            Instance = httpContext.Request.Path
-        };
-
-        if (exception is VehicleValidationException validation)
-        {
-            problem.Extensions["code"] = validation.Code;
-        }
-
-        httpContext.Response.StatusCode = statusCode;
-
-        var problemDetailsService = httpContext.RequestServices
-            .GetRequiredService<IProblemDetailsService>();
-
-        var written = await problemDetailsService.TryWriteAsync(
-            new ProblemDetailsContext
+            HttpContext = httpContext,
+            ProblemDetails = new ProblemDetails
             {
-                HttpContext = httpContext,
-                ProblemDetails = problem,
-                Exception = exception
-            });
-
-        if (!written)
-        {
-            httpContext.Response.ContentType =
-                "application/problem+json";
-
-            await httpContext.Response.WriteAsJsonAsync(
-                problem,
-                cancellationToken);
-        }
-
-        return true;
+                Status = StatusCodes.Status500InternalServerError,
+                Title = localizer[ApiMessages.UnexpectedError],
+                Instance = httpContext.Request.Path
+            }
+        });
     }
 }

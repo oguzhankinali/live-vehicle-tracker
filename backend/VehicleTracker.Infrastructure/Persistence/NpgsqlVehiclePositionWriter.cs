@@ -108,8 +108,6 @@ public sealed class NpgsqlVehiclePositionWriter : IVehiclePositionWriter
         command.Parameters.Add(ArrayParam("current_status", NpgsqlDbType.Smallint, statuses));
         command.Parameters.Add(ArrayParam("occupancy_status", NpgsqlDbType.Smallint, occupancies));
         command.Parameters.Add(ArrayParam("received_at_utc", NpgsqlDbType.TimestampTz, receivedAt));
-
-        // Eklenen gerçek satır sayısını döner (DO NOTHING ile atlananlar sayılmaz)
         return await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

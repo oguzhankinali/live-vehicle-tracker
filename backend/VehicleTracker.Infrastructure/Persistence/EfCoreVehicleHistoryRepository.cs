@@ -5,50 +5,27 @@ using VehicleTracker.Domain.Entities;
 
 namespace VehicleTracker.Infrastructure.Persistence;
 
-public sealed class EfCoreVehicleHistoryRepository
-    : IVehicleHistoryRepository
+public sealed class EfCoreVehicleHistoryRepository(ApplicationDbContext dbContext) : IVehicleHistoryRepository
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public EfCoreVehicleHistoryRepository(
-        ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
     public async Task<PagedResult<VehiclePositionRecord>> GetHistoryAsync(
-        VehicleHistoryQuery query,
+        VehicleHistoryCriteria criteria,
         CancellationToken cancellationToken = default)
     {
-        var from = query.FromUtc
-            ?? throw new InvalidOperationException(
-                "History start time was not normalized.");
-
-        var to = query.ToUtc
-            ?? throw new InvalidOperationException(
-                "History end time was not normalized.");
-
-        var filteredQuery = _dbContext.VehiclePositions
+        var positions = dbContext.VehiclePositions
             .AsNoTracking()
-            .Where(position =>
-                position.VehicleId == query.VehicleId &&
-                position.Timestamp >= from &&
-                position.Timestamp <= to);
+            .Where(position => position.VehicleId == criteria.VehicleId
+                && position.Timestamp >= criteria.FromUtc
+                && position.Timestamp <= criteria.ToUtc);
 
-        var totalCount = await filteredQuery.CountAsync(
-            cancellationToken);
+        var totalCount = await positions.CountAsync(cancellationToken);
 
-        var items = await filteredQuery
+        var items = await positions
             .OrderByDescending(position => position.Timestamp)
             .ThenBy(position => position.FeedEntityId)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
+            .Skip((criteria.Page - 1) * criteria.PageSize)
+            .Take(criteria.PageSize)
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<VehiclePositionRecord>(
-            items,
-            totalCount,
-            query.Page,
-            query.PageSize);
+        return new PagedResult<VehiclePositionRecord>(items, totalCount, criteria.Page, criteria.PageSize);
     }
 }

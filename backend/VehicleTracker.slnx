@@ -1,7 +1,17 @@
 <Solution>
-  <Project Path="VehicleTracker.Application.Tests/VehicleTracker.Application.Tests.csproj" />
-  <Project Path="VehicleTracker.Application/VehicleTracker.Application.csproj" />
-  <Project Path="VehicleTracker.Domain/VehicleTracker.Domain.csproj" />
-  <Project Path="VehicleTracker.Infrastructure/VehicleTracker.Infrastructure.csproj" />
-  <Project Path="VehicleTracker.WebApi/VehicleTracker.WebApi.csproj" />
+  <Folder Name="/src/">
+    <Project Path="VehicleTracker.Domain/VehicleTracker.Domain.csproj" />
+    <Project Path="VehicleTracker.Application/VehicleTracker.Application.csproj" />
+    <Project Path="VehicleTracker.Infrastructure/VehicleTracker.Infrastructure.csproj" />
+    <Project Path="VehicleTracker.WebApi/VehicleTracker.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="VehicleTracker.Application.Tests/VehicleTracker.Application.Tests.csproj" />
+    <Project Path="VehicleTracker.Infrastructure.Tests/VehicleTracker.Infrastructure.Tests.csproj" />
+    <Project Path="VehicleTracker.WebApi.Tests/VehicleTracker.WebApi.Tests.csproj" />
+    <Project Path="VehicleTracker.IntegrationTests/VehicleTracker.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/VehicleTracker.FeedProbe/VehicleTracker.FeedProbe.csproj" />
+  </Folder>
 </Solution>

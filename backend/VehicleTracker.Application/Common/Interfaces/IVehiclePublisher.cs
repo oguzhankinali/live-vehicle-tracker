@@ -4,6 +4,6 @@ namespace VehicleTracker.Application.Common.Interfaces;
 
 public interface IVehiclePublisher
 {
-    // Veriyi kuyruğa bırakır ve anında döner 
-    ValueTask EnqueueUpdatesAsync(IReadOnlyList<VehiclePositionRecord> updates, CancellationToken cancellationToken = default);
+    /// <summary>Queues the updates for every connected client without waiting for delivery.</summary>
+    void PublishUpdates(IReadOnlyList<VehiclePositionRecord> updates);
 }

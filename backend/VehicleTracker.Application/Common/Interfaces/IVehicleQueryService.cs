@@ -4,7 +4,9 @@ namespace VehicleTracker.Application.Common.Interfaces;
 
 public interface IVehicleQueryService
 {
-    IReadOnlyList<VehiclePositionDto> GetLatest(
-        string? routeId,
-        string? search);
+    IReadOnlyList<VehiclePositionDto> GetLatest();
+
+    Task<IReadOnlyList<VehiclePositionDto>> SearchAsync(
+        VehicleSearchRequest request,
+        CancellationToken cancellationToken = default);
 }

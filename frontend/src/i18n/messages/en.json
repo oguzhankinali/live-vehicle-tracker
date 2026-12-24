@@ -1,0 +1,173 @@
+{
+  "app": {
+    "title": "Live Vehicle Tracker",
+    "description": "Live positions, delays and service alerts of public transport vehicles in Norway",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "close": "Close",
+    "panels": "Panels"
+  },
+  "notFound": {
+    "title": "This page could not be found.",
+    "back": "Back to the map"
+  },
+  "connection": {
+    "connected": "Live",
+    "connecting": "Connecting",
+    "reconnecting": "Reconnecting",
+    "disconnected": "Offline"
+  },
+  "map": {
+    "label": "Vehicle map",
+    "loading": "Loading vehicle positions...",
+    "error": "Vehicle positions could not be loaded. Trying again.",
+    "empty": "No vehicle is reporting its position right now.",
+    "noMatch": "No vehicle matches the filter.",
+    "filtered": "Filter is on: {matches, number} of {total, number} vehicles",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "attribution": "Show or hide the map source"
+  },
+  "transport": {
+    "mode": {
+      "bus": "Bus",
+      "coach": "Coach",
+      "rail": "Train",
+      "metro": "Metro",
+      "tram": "Tram",
+      "water": "Ferry",
+      "air": "Plane",
+      "taxi": "Taxi",
+      "cableway": "Cable car"
+    }
+  },
+  "vehicles": {
+    "tab": "Vehicles",
+    "search": "Search",
+    "searchPlaceholder": "Line, route, operator or vehicle no.",
+    "mode": "Vehicle type",
+    "anyMode": "All types",
+    "removeRoute": "Remove line filter",
+    "clear": "Clear filter",
+    "count": "{total, plural, one {# vehicle} other {# vehicles}}",
+    "filteredCount": "{matches, number} of {total, number} vehicles",
+    "listLimit": "Showing the first {limit, number} of {total, number} lines.",
+    "showMore": "Show more lines",
+    "noMatch": "No vehicle matches the filter.",
+    "noLine": "No line information",
+    "lineNumber": "Line {code}",
+    "vehicleNumber": "Vehicle {number}",
+    "outOfService": "Not carrying passengers"
+  },
+  "vehicle": {
+    "views": "Vehicle view",
+    "details": "Details",
+    "history": "Position history",
+    "operator": "Operated by",
+    "trip": "Trip",
+    "stop": "Stop",
+    "speed": "Speed",
+    "speedValue": "{value, number} km/h",
+    "bearing": "Bearing",
+    "bearingValue": {
+      "n": "North",
+      "ne": "Northeast",
+      "e": "East",
+      "se": "Southeast",
+      "s": "South",
+      "sw": "Southwest",
+      "w": "West",
+      "nw": "Northwest"
+    },
+    "status": "Status",
+    "occupancy": "Occupancy",
+    "lastUpdate": "Last position",
+    "stale": "No new position for {minutes, plural, one {# minute} other {# minutes}}. The vehicle may be somewhere else by now.",
+    "statusValue": {
+      "IncomingAt": "Approaching the stop",
+      "StoppedAt": "At the stop",
+      "InTransitTo": "On the way to the stop"
+    },
+    "occupancyValue": {
+      "Empty": "Empty",
+      "ManySeatsAvailable": "Many seats available",
+      "FewSeatsAvailable": "Few seats available",
+      "StandingRoomOnly": "Standing room only",
+      "CrushedStandingRoomOnly": "Very crowded",
+      "Full": "Full",
+      "NotAcceptingPassengers": "Not accepting passengers",
+      "NotBoardable": "Not boardable"
+    },
+    "about": "About this vehicle",
+    "showLine": "Show all vehicles on this line",
+    "mode": "Vehicle type"
+  },
+  "trip": {
+    "title": "Delay and next stops",
+    "loading": "Loading trip information...",
+    "error": "Trip information could not be loaded.",
+    "empty": "No delay information is published for this trip.",
+    "finished": "No stops ahead.",
+    "cancelled": "The trip is cancelled.",
+    "skipped": "Will not stop",
+    "onTime": "On time",
+    "late": "{minutes, number} min late",
+    "early": "{minutes, number} min early",
+    "timeZone": "Times are in Norwegian local time.",
+    "unknownStop": "Unnamed stop"
+  },
+  "history": {
+    "range": "Time range",
+    "30m": "30 min",
+    "1h": "1 hour",
+    "3h": "3 hours",
+    "time": "Time",
+    "speed": "Speed (km/h)",
+    "position": "Position",
+    "loading": "Loading position history...",
+    "error": "Position history could not be loaded.",
+    "empty": "No positions were recorded in this range.",
+    "page": "Page {page, number} of {totalPages, number}",
+    "count": "{count, plural, one {# record} other {# records}}",
+    "previous": "Previous",
+    "next": "Next",
+    "trailStart": "Start",
+    "trailEnd": "Last position"
+  },
+  "alerts": {
+    "tab": "Alerts",
+    "search": "Search alerts",
+    "searchPlaceholder": "Line, stop or text",
+    "loading": "Loading alerts...",
+    "error": "Alerts could not be loaded.",
+    "empty": "There are no active service alerts.",
+    "noMatch": "No alert matches the search.",
+    "count": "{count, plural, one {# active alert} other {# active alerts}}",
+    "related": "Alerts affecting this vehicle",
+    "lines": "Lines",
+    "stops": "Stops",
+    "more": "and {count, number} more",
+    "since": "Since {start}",
+    "until": "Until {end}",
+    "period": "{start} - {end}",
+    "link": "Operator page",
+    "untitled": "Untitled alert"
+  },
+  "system": {
+    "title": "System status",
+    "description": "Data feed and server measurements, refreshed every 5 seconds.",
+    "loading": "Loading system status...",
+    "error": "System status could not be loaded.",
+    "empty": "There has been no successful poll yet.",
+    "health": "Data feed",
+    "healthy": "Up to date",
+    "delayed": "Delayed",
+    "lastPoll": "Last successful poll",
+    "recordsLastHour": "Records written in the last hour",
+    "totalRecords": "Total records written",
+    "failedPolls": "Failed polls",
+    "connectedClients": "Connected clients",
+    "uptime": "Uptime",
+    "uptimeValue": "{hours, number}h {minutes, number}m {seconds, number}s"
+  }
+}

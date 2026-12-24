@@ -6,6 +6,6 @@ namespace VehicleTracker.Application.Common.Interfaces;
 public interface IVehicleHistoryRepository
 {
     Task<PagedResult<VehiclePositionRecord>> GetHistoryAsync(
-        VehicleHistoryQuery query,
+        VehicleHistoryCriteria criteria,
         CancellationToken cancellationToken = default);
 }
