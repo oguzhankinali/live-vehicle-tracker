@@ -20,12 +20,12 @@ export function AlertItem({ alert }: { alert: ServiceAlert }) {
   const affected = describeAffected(alert, lines);
 
   return (
-    <details className="text-sm">
+    <details className="group text-sm">
       <summary className="cursor-pointer">
         <span className="font-medium wrap-anywhere" lang={header?.language ?? undefined}>
           {header?.text ?? t('untitled')}
         </span>
-        {affected && <span className="block truncate text-xs text-muted">{affected}</span>}
+        {affected && <span className="block truncate text-xs text-muted group-open:hidden">{affected}</span>}
       </summary>
       <div className="mt-2 space-y-2">
         {description && description.text !== header?.text && (

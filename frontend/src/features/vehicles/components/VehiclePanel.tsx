@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { Vehicle } from '@/shared/api/types';
+import { joinParts } from '@/shared/lib/joinParts';
 import { Button } from '@/shared/ui/Button';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { useVehicleNames } from '../hooks/useVehicleNames';
@@ -33,15 +34,14 @@ export function VehiclePanel({ vehicle, onShowLine, children }: VehiclePanelProp
   const closeHistory = useVehicleSelection((state) => state.closeHistory);
   const clearSelection = useVehicleSelection((state) => state.clearSelection);
 
+  const subtitle = joinParts([names.lineLabel, names.vehicleLabel]);
   const { routeId, tripId, serviceDate } = vehicle;
 
   return (
-    <section aria-label={names.subtitle} className="flex h-full min-h-0 flex-col">
+    <section aria-label={subtitle} className="flex h-full min-h-0 flex-col">
       <div className="space-y-2 border-b border-border p-3">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="min-w-0 pt-1">
-            <VehicleTitle names={names} />
-          </h2>
+          <VehicleTitle names={names} subtitle={subtitle} />
           <Button variant="ghost" size="icon" aria-label={tApp('close')} onClick={clearSelection}>
             <X aria-hidden className="size-4" />
           </Button>

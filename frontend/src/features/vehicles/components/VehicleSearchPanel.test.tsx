@@ -43,18 +43,19 @@ test('vehicles are described by line, authority and number, without raw identifi
 
   within(first!).getByRole('img', { name: 'Bus' });
   within(first!).getByText('13');
-  within(first!).getByText('AtB · Vehicle 8774');
+  within(first!).getByText('Line 13 · AtB · 1 vehicle');
+  within(first!).getByRole('button', { name: 'Vehicle 8774' });
   within(second!).getByRole('img', { name: 'Ferry' });
   within(second!).getByText('Line 800');
-  within(second!).getByText('Kolumbus · Vehicle 259678000');
+  within(second!).getByText('Kolumbus · 1 vehicle');
   expect(document.body.textContent).not.toContain(':Line:');
-  expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['All vehicles', 'Bus', 'Ferry']);
+  expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['All types', 'Bus', 'Ferry']);
 });
 
 test('without line names the vehicles stay usable', async () => {
   server.use(http.get('*/api/lines', () => HttpResponse.json({}, { status: 503 })));
   renderWithProviders(<Panel />);
 
-  await screen.findByText('Vehicle 8774');
-  expect(screen.getAllByText('No line information')).toHaveLength(2);
+  await screen.findByRole('button', { name: 'Vehicle 8774' });
+  expect(screen.getAllByText('No line information')).toHaveLength(1);
 });

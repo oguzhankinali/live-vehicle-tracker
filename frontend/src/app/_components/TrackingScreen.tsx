@@ -14,6 +14,7 @@ import {
   VehicleSearchPanel,
 } from '@/features/vehicles';
 import type { Vehicle } from '@/shared/api/types';
+import { joinParts } from '@/shared/lib/joinParts';
 import { useLines } from '@/shared/transit';
 import { AppHeader } from './AppHeader';
 import { MapNotice } from './MapNotice';
@@ -44,15 +45,10 @@ export function TrackingScreen() {
   const mapVehicles = useMemo(
     () =>
       matches.map((vehicle) => {
-        const { line, title, subtitle } = getNames(vehicle);
+        const { title, lineLabel, vehicleLabel } = getNames(vehicle);
         const { vehicleId, longitude, latitude } = vehicle;
 
-        return {
-          vehicleId,
-          longitude,
-          latitude,
-          title: [line?.name && line.publicCode, title, '·', subtitle].filter(Boolean).join(' '),
-        };
+        return { vehicleId, longitude, latitude, title: joinParts([title, lineLabel, vehicleLabel]) };
       }),
     [matches, getNames],
   );

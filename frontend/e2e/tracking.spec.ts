@@ -19,9 +19,10 @@ test('finds a vehicle and follows its delay, history and live position', async (
   await page.getByLabel('Search').fill('grorud');
   await expect(page).toHaveURL(/search=grorud/);
   await expect(page.getByText('1 of 2 vehicles')).toBeVisible();
-  await page.getByRole('button', { name: 'Bus 31 Fornebu - Grorud Ruter · Vehicle 1001' }).click();
+  await expect(page.getByText('Line 31 · Ruter · 1 vehicle')).toBeVisible();
+  await page.getByRole('button', { name: 'Vehicle 1001' }).click();
 
-  const panel = page.getByRole('region', { name: 'Ruter · Vehicle 1001' });
+  const panel = page.getByRole('region', { name: 'Line 31 · Ruter · Vehicle 1001' });
   await expect(panel.getByRole('heading', { name: 'Fornebu - Grorud' })).toBeVisible();
   await expect(panel.getByText('Jernbanetorget')).toBeVisible();
   await expect(panel.getByText('36 km/h')).toBeVisible();
@@ -74,6 +75,15 @@ test('clearing the filter empties the fields and shows every vehicle', async ({ 
   await expect(page.getByText('2 vehicles', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Search')).toHaveValue('');
   await expect(page.getByLabel('Vehicle type')).toHaveValue('any');
+  await expect(page).toHaveURL(/\/en$/);
+});
+
+test('an unknown address leads back to the map', async ({ page }) => {
+  await mockBackend(page);
+  const response = await page.goto('/en/unknown');
+
+  expect(response?.status()).toBe(404);
+  await page.getByRole('link', { name: 'Back to the map' }).click();
   await expect(page).toHaveURL(/\/en$/);
 });
 

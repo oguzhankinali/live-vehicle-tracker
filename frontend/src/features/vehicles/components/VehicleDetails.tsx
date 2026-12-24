@@ -6,6 +6,7 @@ import { toTransportMode } from '@/shared/transit';
 import { DetailItem, DetailList } from '@/shared/ui/DetailList';
 import { vehicleReferenceQuery } from '../api/vehicleQueries';
 import { toCompassPoint, toKilometersPerHour } from '../lib/units';
+import { isOutOfService } from '../lib/vehicleNumber';
 
 /** The age up to which the GTFS-Realtime best practices call a position current. */
 const STALE_AFTER_MS = 90_000;
@@ -17,8 +18,12 @@ export function VehicleDetails({ vehicle, line }: { vehicle: Vehicle; line: Line
   const tTransport = useTranslations('transport');
   const format = useFormatter();
   const now = useNow();
-  const { stopId, tripId, currentStatus, occupancyStatus, speed, bearing } = vehicle;
-  const { data: reference } = useQuery(vehicleReferenceQuery({ stopId, tripId }));
+  const { stopId, currentStatus, occupancyStatus, speed, bearing } = vehicle;
+  // Runs without passengers are not in the timetable, and their free seats mean nothing.
+  const isInService = !isOutOfService(vehicle);
+  const { data: reference } = useQuery(
+    vehicleReferenceQuery({ stopId, tripId: isInService ? vehicle.tripId : null }),
+  );
 
   const mode = toTransportMode(line?.transportMode);
   const trip = [reference?.trip?.origin, reference?.trip?.destination].filter(Boolean).join(' → ');
@@ -38,7 +43,7 @@ export function VehicleDetails({ vehicle, line }: { vehicle: Vehicle; line: Line
         <DetailItem label={t('stop')}>{reference?.stopName}</DetailItem>
         <DetailItem label={t('status')}>{currentStatus && t(`statusValue.${currentStatus}`)}</DetailItem>
         <DetailItem label={t('occupancy')}>
-          {occupancyStatus && occupancyStatus !== 'NoDataAvailable' ? t(`occupancyValue.${occupancyStatus}`) : null}
+          {isInService && occupancyStatus && occupancyStatus !== 'NoDataAvailable' ? t(`occupancyValue.${occupancyStatus}`) : null}
         </DetailItem>
         <DetailItem label={t('speed')}>
           {speed === null ? null : t('speedValue', { value: toKilometersPerHour(speed) })}

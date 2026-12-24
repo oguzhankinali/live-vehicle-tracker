@@ -7,6 +7,10 @@
     "close": "Kapat",
     "panels": "Paneller"
   },
+  "notFound": {
+    "title": "Aradığınız sayfa bulunamadı.",
+    "back": "Haritaya dön"
+  },
   "connection": {
     "connected": "Canlı",
     "connecting": "Bağlanıyor",
@@ -41,23 +45,23 @@
     "search": "Ara",
     "searchPlaceholder": "Hat no, güzergâh, işletme veya araç no",
     "mode": "Araç türü",
-    "anyMode": "Tüm araçlar",
+    "anyMode": "Tüm türler",
     "removeRoute": "Hat filtresini kaldır",
     "clear": "Filtreyi temizle",
     "count": "{total, number} araç",
     "filteredCount": "{total, number} araçtan {matches, number} tanesi",
-    "listLimit": "İlk {limit, number} araç listeleniyor. Daraltmak için arama yapın.",
+    "listLimit": "{total, number} hattın ilk {limit, number} tanesi listeleniyor. Daraltmak için arama yapın.",
     "noMatch": "Filtreye uyan araç yok.",
     "noLine": "Hat bilgisi yok",
     "lineNumber": "Hat {code}",
     "vehicleNumber": "Araç {number}",
-    "outOfService": "Servis dışı"
+    "outOfService": "Yolcu taşımıyor"
   },
   "vehicle": {
     "views": "Araç görünümü",
     "details": "Ayrıntılar",
     "history": "Konum geçmişi",
-    "operator": "Operatör",
+    "operator": "Taşıyıcı firma",
     "trip": "Sefer",
     "stop": "Durak",
     "speed": "Hız",
