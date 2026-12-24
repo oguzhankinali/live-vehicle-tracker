@@ -1,132 +1,64 @@
-﻿using System.Threading.Channels;
+using System.Threading.Channels;
+using Microsoft.Extensions.Logging.Abstractions;
 using VehicleTracker.Domain.Entities;
 using VehicleTracker.Infrastructure.Persistence;
-using Xunit;
+using VehicleTracker.TestSupport;
 
 namespace VehicleTracker.Infrastructure.Tests;
 
 public sealed class DbWriteQueueTests
 {
+    private readonly DbWriteQueue _queue = new(NullLogger<DbWriteQueue>.Instance, capacity: 2);
+
     [Fact]
-    public async Task Enqueue_IncreasesPendingBatchCount()
+    public async Task PendingBatchCount_FollowsWritesAndReads()
     {
-        var queue = new DbWriteQueue(capacity: 2);
+        await EnqueueAsync("vehicle-1");
+        await EnqueueAsync("vehicle-2");
+        Assert.Equal(2, _queue.PendingBatchCount);
 
-        Assert.Equal(0, queue.PendingBatchCount);
+        await using var reader = _queue.ReadAllAsync().GetAsyncEnumerator();
+        await reader.MoveNextAsync();
 
-        await queue.EnqueueAsync(CreateBatch("vehicle-1"));
-
-        Assert.Equal(1, queue.PendingBatchCount);
-
-        await queue.EnqueueAsync(CreateBatch("vehicle-2"));
-
-        Assert.Equal(2, queue.PendingBatchCount);
+        Assert.Equal("vehicle-1", reader.Current[0].VehicleId);
+        Assert.Equal(1, _queue.PendingBatchCount);
     }
 
     [Fact]
-    public async Task ReadingBatch_DecreasesPendingCount()
+    public async Task FullQueue_DropsTheOldestBatchInsteadOfWaiting()
     {
-        var queue = new DbWriteQueue(capacity: 2);
+        await EnqueueAsync("vehicle-1");
+        await EnqueueAsync("vehicle-2");
 
-        await queue.EnqueueAsync(CreateBatch("vehicle-1"));
-        await queue.EnqueueAsync(CreateBatch("vehicle-2"));
+        var write = EnqueueAsync("vehicle-3");
 
-        using var timeout = new CancellationTokenSource(
-            TimeSpan.FromSeconds(5));
-
-        await using var reader = queue
-            .ReadAllAsync(timeout.Token)
-            .GetAsyncEnumerator();
-
-        Assert.True(await reader.MoveNextAsync());
-
-        Assert.Equal(
-            "vehicle-1",
-            reader.Current[0].VehicleId);
-
-        Assert.Equal(1, queue.PendingBatchCount);
+        Assert.True(write.IsCompletedSuccessfully);
+        _queue.Complete();
+        Assert.Equal(["vehicle-2", "vehicle-3"], await ReadVehicleIdsAsync());
     }
 
     [Fact]
-    public async Task FullQueue_WaitsUntilSpaceIsAvailable()
+    public async Task Complete_KeepsQueuedBatchesAndRejectsNewOnes()
     {
-        var queue = new DbWriteQueue(capacity: 1);
+        await EnqueueAsync("vehicle-1");
 
-        await queue.EnqueueAsync(CreateBatch("vehicle-1"));
+        _queue.Complete();
 
-        var secondWrite = queue.EnqueueAsync(
-            CreateBatch("vehicle-2")).AsTask();
-
-        // Kapasite dolu; ikinci batch henuz kabul edilmemeli.
-        Assert.False(secondWrite.IsCompleted);
-        Assert.Equal(1, queue.PendingBatchCount);
-
-        using var timeout = new CancellationTokenSource(
-            TimeSpan.FromSeconds(5));
-
-        await using var reader = queue
-            .ReadAllAsync(timeout.Token)
-            .GetAsyncEnumerator();
-
-        Assert.True(await reader.MoveNextAsync());
-
-        // Ilk batch kuyruktan alindi; yer acildi.
-        await secondWrite.WaitAsync(TimeSpan.FromSeconds(5));
-
-        Assert.Equal(1, queue.PendingBatchCount);
-
-        Assert.True(await reader.MoveNextAsync());
-
-        Assert.Equal(
-            "vehicle-2",
-            reader.Current[0].VehicleId);
+        Assert.Equal(["vehicle-1"], await ReadVehicleIdsAsync());
+        await Assert.ThrowsAsync<ChannelClosedException>(async () => await EnqueueAsync("vehicle-2"));
     }
 
-    [Fact]
-    public async Task Complete_DrainsExistingBatchesAndRejectsNewWrites()
+    private ValueTask EnqueueAsync(string vehicleId) => _queue.EnqueueAsync([TestVehicles.Create(vehicleId)]);
+
+    private async Task<List<string>> ReadVehicleIdsAsync()
     {
-        var queue = new DbWriteQueue(capacity: 2);
+        var vehicleIds = new List<string>();
 
-        await queue.EnqueueAsync(CreateBatch("vehicle-1"));
-        await queue.EnqueueAsync(CreateBatch("vehicle-2"));
-
-        queue.Complete();
-
-        using var timeout = new CancellationTokenSource(
-            TimeSpan.FromSeconds(5));
-
-        var received = new List<string>();
-
-        await foreach (var batch in queue.ReadAllAsync(timeout.Token))
+        await foreach (IReadOnlyList<VehiclePositionRecord> batch in _queue.ReadAllAsync())
         {
-            received.Add(batch[0].VehicleId);
+            vehicleIds.Add(batch[0].VehicleId);
         }
 
-        Assert.Equal(
-            new[] { "vehicle-1", "vehicle-2" },
-            received);
-
-        Assert.Equal(0, queue.PendingBatchCount);
-
-        await Assert.ThrowsAsync<ChannelClosedException>(
-            async () => await queue.EnqueueAsync(
-                CreateBatch("vehicle-3")));
-    }
-
-    private static IReadOnlyList<VehiclePositionRecord> CreateBatch(
-        string vehicleId)
-    {
-        return new[]
-        {
-            new VehiclePositionRecord
-            {
-                FeedEntityId = $"entity-{vehicleId}",
-                VehicleId = vehicleId,
-                Timestamp = DateTime.UtcNow,
-                ReceivedAtUtc = DateTime.UtcNow,
-                Latitude = 59.9,
-                Longitude = 10.7
-            }
-        };
+        return vehicleIds;
     }
 }

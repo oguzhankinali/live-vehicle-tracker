@@ -16,7 +16,7 @@ public sealed class DbWriterWorkerTests
     // Generous on purpose: a busy CI machine must not turn a slow thread pool into a failure.
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
-    private readonly DbWriteQueue _queue = new(capacity: 4);
+    private readonly DbWriteQueue _queue = new(NullLogger<DbWriteQueue>.Instance, capacity: 4);
     private readonly IVehiclePositionWriter _writer = Substitute.For<IVehiclePositionWriter>();
     private readonly ISystemMetricsService _metrics = Substitute.For<ISystemMetricsService>();
 
