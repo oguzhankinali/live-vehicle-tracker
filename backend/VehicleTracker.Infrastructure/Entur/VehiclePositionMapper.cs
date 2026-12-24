@@ -37,6 +37,7 @@ internal static class VehiclePositionMapper
             VehicleId = vehicle.Vehicle.Id,
             VehicleLabel = ProtobufValues.NullIfEmpty(vehicle.Vehicle.Label),
             TripId = ProtobufValues.NullIfEmpty(vehicle.Trip?.TripId),
+            ServiceDate = ServiceDateParser.Parse(vehicle.Trip?.StartDate),
             RouteId = ProtobufValues.NullIfEmpty(vehicle.Trip?.RouteId),
             DirectionId = vehicle.Trip is { HasDirectionId: true } trip ? trip.DirectionId : null,
             Latitude = position.Latitude,

@@ -25,6 +25,7 @@ public sealed class EnturVehicleFeedServiceTests
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds((long)ObservedAt).UtcDateTime, record.Timestamp);
         Assert.Null(record.Speed);
         Assert.Null(record.RouteId);
+        Assert.Equal(new DateOnly(2026, 12, 23), record.ServiceDate);
 
         Assert.Equal(1, result.SkippedWithoutTimestamp);
         Assert.Equal(1, result.SkippedInvalidCoordinates);
@@ -51,6 +52,7 @@ public sealed class EnturVehicleFeedServiceTests
         Vehicle = new VehiclePosition
         {
             Vehicle = new VehicleDescriptor { Id = $"vehicle-{id}" },
+            Trip = new TripDescriptor { TripId = "trip", StartDate = "20261223" },
             Position = new Position { Latitude = latitude, Longitude = 10.7f },
             Timestamp = timestamp
         }

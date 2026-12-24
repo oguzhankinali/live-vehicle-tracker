@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Options;
 using TransitRealtime;
 using VehicleTracker.Application.Common.Interfaces;
@@ -16,9 +15,6 @@ public sealed class EnturTripUpdateFeedService(
     IGtfsRealtimeClient client,
     IOptions<EnturOptions> options) : ITripUpdateFeedService
 {
-    // The specification demands yyyyMMdd, but some operators in the feed send yyyy-MM-dd.
-    private static readonly string[] ServiceDateFormats = ["yyyyMMdd", "yyyy-MM-dd"];
-
     public async Task<IReadOnlyList<TripUpdate>> FetchTripUpdatesAsync(CancellationToken cancellationToken = default)
     {
         var response = await client.FetchAsync(options.Value.TripUpdatesUrl, cancellationToken);
@@ -31,7 +27,7 @@ public sealed class EnturTripUpdateFeedService(
 
     private static TripUpdate Map(TransitRealtime.TripUpdate update) => new(
         update.Trip.TripId,
-        ParseServiceDate(update.Trip.StartDate),
+        ServiceDateParser.Parse(update.Trip.StartDate),
         update.Trip.ScheduleRelationship is TripRelationship.Canceled,
         update.StopTimeUpdate.Select(MapStop).ToList());
 
@@ -42,14 +38,4 @@ public sealed class EnturTripUpdateFeedService(
 
     private static int? GetDelay(TransitRealtime.TripUpdate.Types.StopTimeEvent? stopEvent) =>
         stopEvent is { HasDelay: true } ? stopEvent.Delay : null;
-
-    private static DateOnly? ParseServiceDate(string? value) =>
-        DateOnly.TryParseExact(
-            value,
-            ServiceDateFormats,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None,
-            out var date)
-            ? date
-            : null;
 }

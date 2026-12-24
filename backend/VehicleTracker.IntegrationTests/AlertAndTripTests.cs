@@ -37,20 +37,26 @@ public sealed class AlertAndTripTests(TrackerApiFactory api)
     [Fact]
     public async Task TripProgress_CombinesDelayAndTimetable()
     {
+        // A trip that started yesterday and is still running after midnight.
+        var serviceDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
         var plannedArrival = DateTime.UtcNow.AddMinutes(10);
         api.TripFeed.FetchTripUpdatesAsync(Arg.Any<CancellationToken>())
-            .Returns([new TripUpdate("trip:1", null, false, [new StopTimeUpdate("stop", 120, false)])]);
+            .Returns([new TripUpdate("trip:1", serviceDate, false, [new StopTimeUpdate("stop", 120, false)])]);
         api.ReferenceProvider
-            .GetPlannedCallsAsync("trip:1", Arg.Any<DateOnly>(), Arg.Any<CancellationToken>())
+            .GetPlannedCallsAsync("trip:1", serviceDate, Arg.Any<CancellationToken>())
             .Returns([new PlannedCall("stop", "Jernbanetorget", plannedArrival)]);
         await api.Services.GetRequiredService<ITripUpdateIngestionService>().IngestOnceAsync();
 
-        var progress = await _client.GetFromJsonAsync<TripProgressDto>("/api/trips/trip:1/progress");
+        var progress = await _client.GetFromJsonAsync<TripProgressDto>(
+            $"/api/trips/trip:1/progress?serviceDate={serviceDate:yyyy-MM-dd}");
 
         Assert.Equal(120, progress!.DelaySeconds);
         var stop = Assert.Single(progress.UpcomingStops);
         Assert.Equal("Jernbanetorget", stop.StopName);
         Assert.Equal(plannedArrival.AddMinutes(2), stop.EstimatedArrivalUtc);
+
+        var todaysRun = await _client.GetAsync("/api/trips/trip:1/progress");
+        Assert.Equal(HttpStatusCode.NotFound, todaysRun.StatusCode);
     }
 
     [Fact]

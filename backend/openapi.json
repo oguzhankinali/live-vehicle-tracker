@@ -85,6 +85,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "serviceDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
           }
         ],
         "responses": {
@@ -104,6 +112,26 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TripProgressDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
                 }
               }
             }
@@ -708,6 +736,7 @@
           "vehicleId",
           "vehicleLabel",
           "tripId",
+          "serviceDate",
           "routeId",
           "directionId",
           "latitude",
@@ -735,6 +764,11 @@
           },
           "tripId": {
             "type": "string",
+            "nullable": true
+          },
+          "serviceDate": {
+            "type": "string",
+            "format": "date",
             "nullable": true
           },
           "routeId": {

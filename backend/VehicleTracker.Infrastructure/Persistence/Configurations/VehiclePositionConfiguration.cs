@@ -38,6 +38,8 @@ public sealed class VehiclePositionConfiguration : IEntityTypeConfiguration<Vehi
             .HasColumnName("trip_id")
             .HasColumnType("text");
 
+        builder.Ignore(x => x.ServiceDate);
+
         builder.Property(x => x.RouteId)
             .HasColumnName("route_id")
             .HasColumnType("text");

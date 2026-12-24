@@ -35,17 +35,18 @@ public sealed class TripUpdateTests
     }
 
     [Fact]
-    public void Store_PrefersTheLatestServiceDateThatHasStarted()
+    public void Store_FindsOnlyTheRequestedServiceDate()
     {
         var store = new InMemoryTripUpdateStore();
-        store.ReplaceAll([Update(Today.AddDays(-1)), Update(Today), Update(Today.AddDays(1))]);
+        store.ReplaceAll([Update("trip", Today), Update("undated", null)]);
 
         Assert.Equal(Today, store.Find("trip", Today)?.ServiceDate);
-        Assert.Equal(Today.AddDays(-1), store.Find("trip", Today.AddDays(-3))?.ServiceDate);
+        Assert.Null(store.Find("trip", Today.AddDays(-1)));
+        Assert.NotNull(store.Find("undated", Today));
         Assert.Null(store.Find("unknown", Today));
     }
 
-    private static TripUpdate Update(DateOnly date) => new("trip", date, false, []);
+    private static TripUpdate Update(string tripId, DateOnly? date) => new(tripId, date, false, []);
 
     private static Task<IReadOnlyList<TripUpdate>> FetchAsync(FeedEntity entity) =>
         new EnturTripUpdateFeedService(

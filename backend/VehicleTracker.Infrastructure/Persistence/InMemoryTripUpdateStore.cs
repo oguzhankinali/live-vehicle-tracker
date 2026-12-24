@@ -6,18 +6,17 @@ namespace VehicleTracker.Infrastructure.Persistence;
 public sealed class InMemoryTripUpdateStore : ITripUpdateStore
 {
     // Replaced as a whole, so readers always see one complete snapshot.
-    private volatile ILookup<string, TripUpdate> _updatesByTrip = CreateLookup([]);
+    private volatile ILookup<(string TripId, DateOnly? ServiceDate), TripUpdate> _updates = CreateLookup([]);
 
-    public void ReplaceAll(IReadOnlyList<TripUpdate> updates) => _updatesByTrip = CreateLookup(updates);
+    public void ReplaceAll(IReadOnlyList<TripUpdate> updates) => _updates = CreateLookup(updates);
 
-    public TripUpdate? Find(string tripId, DateOnly today)
+    public TripUpdate? Find(string tripId, DateOnly serviceDate)
     {
-        var candidates = _updatesByTrip[tripId].OrderByDescending(update => update.ServiceDate).ToList();
+        var updates = _updates;
 
-        return candidates.Find(update => update.ServiceDate is null || update.ServiceDate <= today)
-            ?? candidates.LastOrDefault();
+        return updates[(tripId, serviceDate)].FirstOrDefault() ?? updates[(tripId, null)].FirstOrDefault();
     }
 
-    private static ILookup<string, TripUpdate> CreateLookup(IEnumerable<TripUpdate> updates) =>
-        updates.ToLookup(update => update.TripId, StringComparer.Ordinal);
+    private static ILookup<(string, DateOnly?), TripUpdate> CreateLookup(IEnumerable<TripUpdate> updates) =>
+        updates.ToLookup(update => (update.TripId, update.ServiceDate));
 }
