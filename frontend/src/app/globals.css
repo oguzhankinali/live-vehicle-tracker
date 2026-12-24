@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/*
+ * The default palette, shadows and radii are removed on purpose: components can only use the
+ * semantic tokens below, so a color is changed in one place.
+ */
+@theme static {
+  --color-*: initial;
+  --color-surface: #ffffff;
+  --color-subtle: #f3f5f7;
+  --color-foreground: #1c2430;
+  --color-muted: #586374;
+  --color-border: #d5dbe2;
+  --color-primary: #1f5f99;
+  --color-success: #1c7044;
+  --color-warning: #8a5200;
+  --color-danger: #b3261e;
+  --color-overlay: rgb(28 36 48 / 45%);
+  --color-selected: #c2410c;
+  --color-trail: #33475b;
+  --color-trail-start: #1c7044;
+  --color-trail-end: #c2410c;
+
+  --shadow-*: initial;
+  --radius-*: initial;
+  --radius-md: 6px;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

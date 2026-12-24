@@ -1,22 +1,25 @@
-import { VehiclePositionRecord } from "../types/vehicle";
+import type { Vehicle } from '@/shared/api/types';
+import { includesText } from '@/shared/lib/includesText';
 
-export function matchesFilter(
-  vehicle: VehiclePositionRecord,
-  searchQuery: string,
-  routeQuery: string
-): boolean {
-  const search = searchQuery.trim().toLowerCase();
-  const route = routeQuery.trim().toLowerCase();
+export interface VehicleFilter {
+  search: string;
+  route: string;
+}
 
+export const hasActiveFilter = ({ search, route }: VehicleFilter) =>
+  search.trim() !== '' || route.trim() !== '';
+
+/**
+ * The same rule as VehicleFilter.cs in the backend, needed here because live updates arrive
+ * unfiltered. Both test suites cover the same cases.
+ */
+export function matchesFilter(vehicle: Vehicle, { search, route }: VehicleFilter): boolean {
+  const matchesRoute = route.trim() === '' || includesText(vehicle.routeId, route);
   const matchesSearch =
-    !search ||
-    vehicle.vehicleId.toLowerCase().includes(search) ||
-    (vehicle.vehicleLabel?.toLowerCase().includes(search) ?? false) ||
-    (vehicle.routeId?.toLowerCase().includes(search) ?? false);
+    search.trim() === '' ||
+    includesText(vehicle.vehicleId, search) ||
+    includesText(vehicle.vehicleLabel, search) ||
+    includesText(vehicle.routeId, search);
 
-  const matchesRoute =
-    !route ||
-    (vehicle.routeId?.toLowerCase().includes(route) ?? false);
-
-  return matchesSearch && matchesRoute;
+  return matchesRoute && matchesSearch;
 }
