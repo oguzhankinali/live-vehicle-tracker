@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
+COPY Directory.Build.props ./
 COPY VehicleTracker.Domain/VehicleTracker.Domain.csproj VehicleTracker.Domain/
 COPY VehicleTracker.Application/VehicleTracker.Application.csproj VehicleTracker.Application/
 COPY VehicleTracker.Infrastructure/VehicleTracker.Infrastructure.csproj VehicleTracker.Infrastructure/
